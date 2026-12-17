@@ -33,6 +33,12 @@
             "styles": ["src/styles.scss"]
           },
           "configurations": {
+            "preview": {
+              "browser": "src/preview.ts",
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
             "production": {
               "budgets": [
                 {
@@ -59,6 +65,9 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "preview": {
+              "buildTarget": "paperverse-agent-frontend:build:preview"
+            },
             "production": {
               "buildTarget": "paperverse-agent-frontend:build:production"
             },
