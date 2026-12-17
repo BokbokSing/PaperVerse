@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
+import os
 import subprocess
 import tempfile
 import unittest
 import json
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import dag_engine
@@ -36,7 +38,13 @@ class TestDAGEngineCore(unittest.TestCase):
             metadata={"sandbox_env": {"VLLM_API_KEY": "test-key"}},
         )
 
-        command = dag_engine._make_run_command(node)
+        # Exercise the optional policy path without relying on a developer's home directory.
+        with tempfile.TemporaryDirectory() as tmp:
+            policy = Path(tmp) / "sandbox" / "policy.yaml"
+            policy.parent.mkdir()
+            policy.write_text("{}\n", encoding="utf-8")
+            with patch.dict(os.environ, {"AGENTD_OPENSHELL_POLICY": str(policy)}):
+                command = dag_engine._make_run_command(node)
 
         model_config_get.assert_called_once_with(db_class.return_value, "qwen-local")
         self.assertEqual(command[:5], [

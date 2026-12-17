@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 def load_server_module():
-    path = Path(__file__).with_name("mcp-server.py")
+    path = Path(__file__).resolve().parents[1] / "mcp-server.py"
     spec = importlib.util.spec_from_file_location("agentd_mcp_server_test", path)
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
