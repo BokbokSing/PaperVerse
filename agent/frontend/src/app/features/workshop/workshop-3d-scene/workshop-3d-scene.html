@@ -1,0 +1,42 @@
+<div
+  #stage
+  class="workshop-3d workshop-3d--{{ mode() }}"
+  role="group"
+  tabindex="0"
+  [attr.aria-label]="sceneLabel()"
+  [attr.aria-busy]="loadState() === 'loading'"
+  [attr.data-render-state]="loadState()"
+  [attr.data-scene-mode]="mode()"
+  data-visual-style="arctic-dark"
+>
+  @if (loadState() === 'loading') {
+    <div class="workshop-3d__loading" role="status" aria-live="polite">
+      <span class="workshop-3d__spinner" aria-hidden="true"></span>
+      <span>正在搭建 3D 工坊…</span>
+    </div>
+  } @else if (loadState() === 'unavailable') {
+    <div class="workshop-3d__unavailable" role="alert">
+      <strong>3D 工坊暂不可用</strong>
+      <span>请刷新页面后重试</span>
+    </div>
+  }
+
+  <div class="workshop-3d__agent-controls" aria-label="3D 场景 Agent 快速选择">
+    @for (agent of visibleAgents(); track agent.id) {
+      <button
+        type="button"
+        class="workshop-3d__agent-control"
+        [attr.data-scene-agent-control]="agent.id"
+        [attr.data-agent-category]="agent.category"
+        [attr.data-agent-status]="agent.status"
+        [attr.data-agent-stage]="agent.stage"
+        [attr.aria-label]="'聚焦 ' + agent.name + '，' + agent.currentTask"
+        (focus)="focusAgent(agent.id)"
+        (blur)="clearAgentFocus(agent.id)"
+        (click)="activateFromControl($event, agent.id)"
+      >
+        {{ agent.name }}
+      </button>
+    }
+  </div>
+</div>

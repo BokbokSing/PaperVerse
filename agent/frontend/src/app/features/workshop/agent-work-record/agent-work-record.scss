@@ -1,0 +1,211 @@
+:host {
+  display: block;
+  width: min(360px, 92%);
+  height: 100%;
+}
+
+.agent-record {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-left: 1px solid rgb(255 255 255 / 15%);
+  background: rgb(12 27 23 / 94%);
+  box-shadow: -18px 0 34px rgb(0 0 0 / 24%);
+  color: var(--pv-color-text-on-dark);
+  backdrop-filter: blur(14px);
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.agent-record__header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  gap: 12px;
+}
+
+.agent-record__header > div,
+.agent-record__header span {
+  display: flex;
+  min-width: 0;
+}
+
+.agent-record__header > div {
+  align-items: center;
+  gap: 10px;
+}
+
+.agent-record__header span {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.agent-record__header strong {
+  overflow: hidden;
+  font-size: var(--pv-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-record__header small {
+  color: #9ee7c1;
+  font-size: var(--pv-font-size-xs);
+}
+
+.agent-record__summary {
+  display: grid;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  gap: 10px;
+}
+
+.agent-record__summary > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.agent-record__summary > div:first-child > span {
+  color: #9ee7c1;
+  font-size: var(--pv-font-size-xs);
+}
+
+.agent-record__summary > div:first-child > strong {
+  font-size: var(--pv-font-size-sm);
+  line-height: 1.45;
+}
+
+.agent-record__capabilities,
+.agent-record__artifacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.agent-record__capabilities > span,
+.agent-record__artifacts > span {
+  padding: 4px 7px;
+  border: 1px solid rgb(158 231 193 / 26%);
+  border-radius: var(--pv-radius-round);
+  color: rgb(255 255 255 / 76%);
+  font-size: 0.6875rem;
+}
+
+.agent-record__body {
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px 20px;
+}
+
+.agent-record__entry {
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 11%);
+  border-radius: var(--pv-radius-sm);
+  background: rgb(255 255 255 / 5%);
+}
+
+.agent-record__entry > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.agent-record__entry > header strong {
+  font-size: var(--pv-font-size-sm);
+}
+
+.agent-record__entry > header span {
+  padding: 3px 7px;
+  border-radius: var(--pv-radius-round);
+  background: rgb(104 221 160 / 14%);
+  color: #9ee7c1;
+  font-size: 0.6875rem;
+}
+
+.agent-record__entry[data-record-status='failed'] > header span {
+  background: rgb(240 154 101 / 15%);
+  color: #ffc099;
+}
+
+.agent-record__entry dl {
+  display: grid;
+  margin: 0;
+  gap: 9px;
+}
+
+.agent-record__entry dl > div {
+  display: grid;
+  gap: 3px;
+}
+
+.agent-record__entry dt {
+  color: rgb(255 255 255 / 48%);
+  font-size: 0.6875rem;
+}
+
+.agent-record__entry dd {
+  margin: 0;
+  color: rgb(255 255 255 / 78%);
+  font-size: var(--pv-font-size-xs);
+  line-height: 1.5;
+}
+
+.agent-record__entry .agent-record__error dd {
+  color: #ffc099;
+}
+
+.agent-record__artifacts {
+  margin-top: 11px;
+}
+
+.agent-record__state,
+.agent-record__empty {
+  display: grid;
+  min-height: 130px;
+  margin: 0;
+  place-content: center;
+  justify-items: center;
+  color: rgb(255 255 255 / 58%);
+  font-size: var(--pv-font-size-xs);
+  text-align: center;
+  gap: 10px;
+}
+
+.agent-record__state > i {
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgb(255 255 255 / 20%);
+  border-top-color: #9ee7c1;
+  border-radius: 50%;
+  animation: pv-record-spin 700ms linear infinite;
+}
+
+.agent-record__state--error {
+  color: #ffc099;
+}
+
+.agent-record__state button {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: var(--pv-radius-xs);
+  background: rgb(255 255 255 / 8%);
+  color: white;
+  gap: 5px;
+}
+
+@keyframes pv-record-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-record__state > i {
+    animation: none;
+  }
+}

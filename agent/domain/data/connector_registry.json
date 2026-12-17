@@ -1,0 +1,48 @@
+{
+  "version": "v1",
+  "connectors": [
+    {
+      "id": "glue_tab",
+      "label_prefix": "G",
+      "description": "普通粘贴边，用于封闭体块和低多边形壳体。",
+      "requires_pair": true
+    },
+    {
+      "id": "slot_insert",
+      "label_prefix": "S",
+      "mate_label_prefix": "T",
+      "description": "插片和槽口，用于耳朵、叶片、翅膀、鱼鳍等片状部件。",
+      "requires_pair": true
+    },
+    {
+      "id": "tab_slot_lock",
+      "label_prefix": "K",
+      "description": "卡扣连接，用于底座和承重部件。",
+      "requires_pair": true
+    },
+    {
+      "id": "wrap_seam",
+      "label_prefix": "W",
+      "description": "环向闭合，用于圆柱、截锥、杯口和花盆。",
+      "requires_pair": true
+    },
+    {
+      "id": "base_stand",
+      "label_prefix": "B",
+      "description": "立座或底座连接。",
+      "requires_pair": true
+    },
+    {
+      "id": "layer_stack",
+      "label_prefix": "L",
+      "description": "分层贴片，用于花瓣、羽毛、眼睛、表情和纹理细节。",
+      "requires_pair": false
+    },
+    {
+      "id": "hanging_loop",
+      "label_prefix": "H",
+      "description": "吊挂结构。",
+      "requires_pair": false
+    }
+  ]
+}

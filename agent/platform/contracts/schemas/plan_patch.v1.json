@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/schemas/plan_patch.v1.json",
+  "title": "Bounded PlanPatch V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "patch_id", "run_id", "base_plan_sha256", "reason", "observations", "operations", "retry_nodes"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "patch_id": {"type": "string", "minLength": 1, "maxLength": 180},
+    "run_id": {"type": "string", "minLength": 1},
+    "base_plan_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 1200},
+    "observations": {
+      "type": "array", "minItems": 1, "maxItems": 12,
+      "items": {"type": "string", "minLength": 1, "maxLength": 500}
+    },
+    "operations": {
+      "type": "array", "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["op", "node_id", "parameters"],
+        "properties": {
+          "op": {"const": "replace_parameters"},
+          "node_id": {"type": "string", "minLength": 1},
+          "parameters": {"type": "object"}
+        }
+      }
+    },
+    "retry_nodes": {
+      "type": "array", "maxItems": 4, "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

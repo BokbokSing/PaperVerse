@@ -1,0 +1,79 @@
+<section
+  class="workshop-scene"
+  aria-labelledby="workshop-scene-title"
+  [attr.data-session-id]="session().id"
+  [attr.data-workflow-stage]="session().stage"
+>
+  <header>
+    <div>
+      <i aria-hidden="true"></i>
+      <strong id="workshop-scene-title">工坊状态 · {{ sceneStatusLabel() }}</strong>
+      <span>{{ session().title }} · {{ stageLabel() }}阶段</span>
+    </div>
+    <div class="workshop-scene__actions">
+      <pv-icon-button
+        class="workshop-scene__close"
+        label="关闭全屏 Agent 工坊"
+        tooltip=""
+        variant="surface"
+        [icon]="closeIcon"
+        (activated)="closeRequested.emit()"
+      />
+      <pv-icon-button
+        class="workshop-scene__reset"
+        label="重置 3D 工坊视角"
+        tooltip="重置视角"
+        variant="dark"
+        [icon]="resetIcon"
+        (activated)="resetSceneView()"
+      />
+    </div>
+  </header>
+  <div class="workshop-scene__canvas">
+    <pv-workshop-3d-scene
+      mode="fullscreen"
+      [sessionId]="session().id"
+      [agents]="session().agentTasks"
+      [selectedAgentId]="selectedAgentId()"
+      (agentActivated)="openAgent($event)"
+    />
+    @if (selectedAgent(); as agent) {
+      <pv-agent-work-record
+        class="workshop-scene__record"
+        [task]="agent"
+        [record]="workRecord()"
+        [loading]="workRecordLoading()"
+        [error]="workRecordError()"
+        (closeRequested)="closeAgentRecord()"
+        (retryRequested)="retryAgentRecord()"
+      />
+    }
+  </div>
+  <footer aria-label="Agent 工坊流程">
+    <div class="workshop-scene__workflow">
+      @for (step of workflowSteps(); track step.stage) {
+        <div
+          class="workshop-scene__step workshop-scene__step--{{ step.state }}"
+          [attr.data-workflow-step]="step.stage"
+          [attr.data-workflow-state]="step.state"
+          [attr.data-workflow-progress]="step.progress"
+          [attr.aria-current]="step.state === 'active' ? 'step' : null"
+        >
+          @if (step.state === 'complete') {
+            <ng-icon [svg]="checkIcon" size="16" aria-hidden="true" />
+          }
+          <strong
+            >{{ step.label }} <span>{{ step.englishLabel }}</span></strong
+          >
+        </div>
+        @if (!$last) {
+          <i class="workshop-scene__separator" aria-hidden="true">·</i>
+        }
+      }
+    </div>
+    <div class="workshop-scene__summary">
+      <p>{{ currentTaskLabel() }}</p>
+      <span>{{ session().agentTasks.length }} 个制作节点</span>
+    </div>
+  </footer>
+</section>

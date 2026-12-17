@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "crossview_cartoon",
+  "tools": [
+    {
+      "name": "image.cross_view_cartoon_five",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_CROSSVIEW_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_cross_view_cartoon_five.py",
+      "required_python_paths": ["agent/domain"],
+      "required_python_modules": ["PIL", "numpy", "cv2", "trimesh", "src.lowpoly_paper.api_client"],
+      "required_any_env": ["EXTERNAL_IMAGE_API_TOKEN"],
+      "path_fields": ["inputs.input_glb"],
+      "argv": ["--input-glb", "${inputs.input_glb}", "--output-dir", "${job.output_dir}"]
+    }
+  ]
+}

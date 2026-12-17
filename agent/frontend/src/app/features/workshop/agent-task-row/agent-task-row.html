@@ -1,0 +1,42 @@
+<article
+  class="agent-task agent-task--{{ task().status }} agent-task--{{ task().animationState }}"
+  [class.agent-task--highlighted]="highlighted()"
+  role="button"
+  tabindex="0"
+  [attr.data-agent-id]="task().id"
+  [attr.data-agent-status]="task().status"
+  [attr.data-agent-stage]="task().stage"
+  [attr.data-agent-category]="task().category"
+  [attr.aria-label]="'查看 ' + task().name + ' 的 3D 工位和工作记录'"
+  (click)="activate($event)"
+  (keydown)="handleKeydown($event)"
+  (pointerenter)="highlightedChange.emit(true)"
+  (pointerleave)="highlightedChange.emit(false)"
+  (focus)="highlightedChange.emit(true)"
+  (blur)="highlightedChange.emit(false)"
+>
+  <header>
+    <div>
+      <ng-icon
+        [svg]="task().category === 'document' ? documentIcon : makingIcon"
+        size="15"
+        aria-hidden="true"
+      />
+      <strong>{{ task().name }}</strong>
+      <span class="agent-task__status">
+        <i aria-hidden="true"></i>
+        {{ statusLabel(task().status) }}
+      </span>
+    </div>
+    <span>{{ stageLabel(task().stage) }}</span>
+  </header>
+
+  <pv-progress-bar
+    [value]="task().progress"
+    [label]="task().name + '进度'"
+    [showLabel]="false"
+    [showValue]="false"
+    [tone]="task().status === 'blocked' ? 'accent' : 'brand'"
+  />
+  <p>{{ task().currentTask }}</p>
+</article>

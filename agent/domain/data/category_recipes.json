@@ -1,0 +1,283 @@
+{
+  "version": "v1",
+  "recipes": [
+    {
+      "id": "cube",
+      "display_name": "立方体",
+      "category": "geometry",
+      "strategy": "simple_volume",
+      "parts": [
+        {"id": "body", "label": "主体", "primitive": "box", "representation": "3d_volume"}
+      ],
+      "connectors": [
+        {"id": "body_close", "type": "glue_tab", "from_part": "body", "to_part": "body", "order": 1}
+      ],
+      "cut_policy": {"prefer": ["back_edge", "bottom_edge"], "protect": ["front_face"]},
+      "manual_order": ["body"]
+    },
+    {
+      "id": "cylinder",
+      "display_name": "圆柱",
+      "category": "geometry",
+      "strategy": "simple_volume",
+      "parts": [
+        {"id": "side_band", "label": "侧面条带", "primitive": "cylinder", "representation": "3d_volume"},
+        {"id": "top_cap", "label": "顶盖", "primitive": "flat_applique", "representation": "cap"},
+        {"id": "bottom_cap", "label": "底盖", "primitive": "flat_applique", "representation": "cap"}
+      ],
+      "connectors": [
+        {"id": "side_close", "type": "wrap_seam", "from_part": "side_band", "to_part": "side_band", "order": 1},
+        {"id": "top_join", "type": "glue_tab", "from_part": "top_cap", "to_part": "side_band", "order": 2},
+        {"id": "bottom_join", "type": "glue_tab", "from_part": "bottom_cap", "to_part": "side_band", "order": 3}
+      ],
+      "cut_policy": {"prefer": ["back_vertical_seam"], "protect": ["front_center"]},
+      "manual_order": ["side_band", "top_cap", "bottom_cap"]
+    },
+    {
+      "id": "cone",
+      "display_name": "圆锥",
+      "category": "geometry",
+      "strategy": "simple_volume",
+      "parts": [
+        {"id": "side_sector", "label": "扇形侧面", "primitive": "cone", "representation": "3d_volume"},
+        {"id": "base_cap", "label": "底盖", "primitive": "flat_applique", "representation": "cap"}
+      ],
+      "connectors": [
+        {"id": "side_close", "type": "wrap_seam", "from_part": "side_sector", "to_part": "side_sector", "order": 1},
+        {"id": "base_join", "type": "glue_tab", "from_part": "base_cap", "to_part": "side_sector", "order": 2}
+      ],
+      "cut_policy": {"prefer": ["hidden_side_seam"], "protect": ["front_center"]},
+      "manual_order": ["side_sector", "base_cap"]
+    },
+    {
+      "id": "apple",
+      "display_name": "苹果",
+      "category": "fruit_vegetable",
+      "strategy": "low_poly_stylized",
+      "parts": [
+        {"id": "body", "label": "果身", "primitive": "oval_polyhedron", "representation": "3d_volume"},
+        {"id": "stem", "label": "果柄", "primitive": "prism", "representation": "3d_volume"},
+        {"id": "leaf", "label": "叶片", "primitive": "leaf_plate", "representation": "2d_insert"}
+      ],
+      "connectors": [
+        {"id": "body_close", "type": "glue_tab", "from_part": "body", "to_part": "body", "order": 1},
+        {"id": "stem_join", "type": "slot_insert", "from_part": "stem", "to_part": "body", "order": 2},
+        {"id": "leaf_join", "type": "slot_insert", "from_part": "leaf", "to_part": "stem", "order": 3}
+      ],
+      "cut_policy": {"prefer": ["back_lower_seam"], "protect": ["front_highlight", "top_leaf_slot"]},
+      "manual_order": ["body", "stem", "leaf"]
+    },
+    {
+      "id": "carrot",
+      "display_name": "胡萝卜",
+      "category": "fruit_vegetable",
+      "strategy": "low_poly_stylized",
+      "parts": [
+        {"id": "root", "label": "根部", "primitive": "cone", "representation": "3d_volume"},
+        {"id": "leaves", "label": "叶簇", "primitive": "layer_stack", "representation": "2d_insert"}
+      ],
+      "connectors": [
+        {"id": "root_close", "type": "wrap_seam", "from_part": "root", "to_part": "root", "order": 1},
+        {"id": "leaf_join", "type": "slot_insert", "from_part": "leaves", "to_part": "root", "order": 2}
+      ],
+      "cut_policy": {"prefer": ["back_seam"], "protect": ["front_color_bands"]},
+      "manual_order": ["root", "leaves"]
+    },
+    {
+      "id": "pumpkin",
+      "display_name": "南瓜",
+      "category": "fruit_vegetable",
+      "strategy": "low_poly_stylized",
+      "parts": [
+        {"id": "body", "label": "瓜身", "primitive": "oval_polyhedron", "representation": "3d_volume"},
+        {"id": "ridges", "label": "分瓣纹理", "primitive": "strip", "representation": "surface_texture"},
+        {"id": "stem", "label": "瓜柄", "primitive": "truncated_cone", "representation": "3d_volume"}
+      ],
+      "connectors": [
+        {"id": "body_close", "type": "glue_tab", "from_part": "body", "to_part": "body", "order": 1},
+        {"id": "stem_join", "type": "slot_insert", "from_part": "stem", "to_part": "body", "order": 2},
+        {"id": "ridge_layer", "type": "layer_stack", "from_part": "ridges", "to_part": "body", "order": 3}
+      ],
+      "cut_policy": {"prefer": ["back_valley"], "protect": ["front_ridges"]},
+      "manual_order": ["body", "stem", "ridges"]
+    },
+    {
+      "id": "cactus",
+      "display_name": "仙人掌",
+      "category": "plant",
+      "strategy": "low_poly_stylized",
+      "parts": [
+        {"id": "main_stem", "label": "主干", "primitive": "cylinder", "representation": "3d_volume"},
+        {"id": "left_arm", "label": "左侧枝", "primitive": "cylinder", "representation": "3d_volume"},
+        {"id": "right_arm", "label": "右侧枝", "primitive": "cylinder", "representation": "3d_volume"},
+        {"id": "base", "label": "底座", "primitive": "base_stand", "representation": "stand"}
+      ],
+      "connectors": [
+        {"id": "main_close", "type": "wrap_seam", "from_part": "main_stem", "to_part": "main_stem", "order": 1},
+        {"id": "left_join", "type": "slot_insert", "from_part": "left_arm", "to_part": "main_stem", "order": 2},
+        {"id": "right_join", "type": "slot_insert", "from_part": "right_arm", "to_part": "main_stem", "order": 3},
+        {"id": "base_join", "type": "base_stand", "from_part": "base", "to_part": "main_stem", "order": 4}
+      ],
+      "cut_policy": {"prefer": ["back_seam", "bottom_edge"], "protect": ["front_spines"]},
+      "manual_order": ["main_stem", "left_arm", "right_arm", "base"]
+    },
+    {
+      "id": "sunflower",
+      "display_name": "向日葵",
+      "category": "plant",
+      "strategy": "flat_2d_hybrid",
+      "parts": [
+        {"id": "center", "label": "花盘", "primitive": "dome", "representation": "3d_volume"},
+        {"id": "petals", "label": "花瓣", "primitive": "layer_stack", "representation": "2d_insert"},
+        {"id": "stem", "label": "花茎", "primitive": "cylinder", "representation": "3d_volume"},
+        {"id": "leaf", "label": "叶片", "primitive": "leaf_plate", "representation": "2d_insert"}
+      ],
+      "connectors": [
+        {"id": "stem_close", "type": "wrap_seam", "from_part": "stem", "to_part": "stem", "order": 1},
+        {"id": "center_join", "type": "slot_insert", "from_part": "center", "to_part": "stem", "order": 2},
+        {"id": "petal_layer", "type": "layer_stack", "from_part": "petals", "to_part": "center", "order": 3},
+        {"id": "leaf_join", "type": "slot_insert", "from_part": "leaf", "to_part": "stem", "order": 4}
+      ],
+      "cut_policy": {"prefer": ["back_stem"], "protect": ["petal_outer_edges"]},
+      "manual_order": ["stem", "center", "petals", "leaf"]
+    },
+    {
+      "id": "potted_plant",
+      "display_name": "盆栽",
+      "category": "plant",
+      "strategy": "flat_2d_hybrid",
+      "parts": [
+        {"id": "pot", "label": "花盆", "primitive": "truncated_cone", "representation": "3d_volume"},
+        {"id": "soil", "label": "土面", "primitive": "flat_applique", "representation": "cap"},
+        {"id": "leaves", "label": "叶片组", "primitive": "layer_stack", "representation": "2d_insert"}
+      ],
+      "connectors": [
+        {"id": "pot_close", "type": "wrap_seam", "from_part": "pot", "to_part": "pot", "order": 1},
+        {"id": "soil_join", "type": "glue_tab", "from_part": "soil", "to_part": "pot", "order": 2},
+        {"id": "leaf_join", "type": "slot_insert", "from_part": "leaves", "to_part": "soil", "order": 3}
+      ],
+      "cut_policy": {"prefer": ["pot_back"], "protect": ["front_leaves"]},
+      "manual_order": ["pot", "soil", "leaves"]
+    },
+    {
+      "id": "cup",
+      "display_name": "水杯",
+      "category": "daily_object",
+      "strategy": "simple_volume",
+      "parts": [
+        {"id": "cup_body", "label": "杯身", "primitive": "truncated_cone", "representation": "3d_volume"},
+        {"id": "bottom", "label": "杯底", "primitive": "flat_applique", "representation": "cap"},
+        {"id": "handle", "label": "把手", "primitive": "strip", "representation": "2d_insert"}
+      ],
+      "connectors": [
+        {"id": "body_close", "type": "wrap_seam", "from_part": "cup_body", "to_part": "cup_body", "order": 1},
+        {"id": "bottom_join", "type": "glue_tab", "from_part": "bottom", "to_part": "cup_body", "order": 2},
+        {"id": "handle_join", "type": "slot_insert", "from_part": "handle", "to_part": "cup_body", "order": 3}
+      ],
+      "cut_policy": {"prefer": ["behind_handle"], "protect": ["front_logo", "rim"]},
+      "manual_order": ["cup_body", "bottom", "handle"]
+    },
+    {
+      "id": "gift_box",
+      "display_name": "礼物盒",
+      "category": "daily_object",
+      "strategy": "simple_volume",
+      "parts": [
+        {"id": "box", "label": "盒体", "primitive": "box", "representation": "3d_volume"},
+        {"id": "ribbon_cross", "label": "丝带", "primitive": "strip", "representation": "surface_texture"},
+        {"id": "bow", "label": "蝴蝶结", "primitive": "layer_stack", "representation": "2d_applique"}
+      ],
+      "connectors": [
+        {"id": "box_close", "type": "glue_tab", "from_part": "box", "to_part": "box", "order": 1},
+        {"id": "ribbon_layer", "type": "layer_stack", "from_part": "ribbon_cross", "to_part": "box", "order": 2},
+        {"id": "bow_join", "type": "layer_stack", "from_part": "bow", "to_part": "box", "order": 3}
+      ],
+      "cut_policy": {"prefer": ["bottom_back"], "protect": ["front_ribbon", "top_bow"]},
+      "manual_order": ["box", "ribbon_cross", "bow"]
+    },
+    {
+      "id": "table_lamp",
+      "display_name": "台灯",
+      "category": "daily_object",
+      "strategy": "simple_volume",
+      "parts": [
+        {"id": "shade", "label": "灯罩", "primitive": "truncated_cone", "representation": "3d_volume"},
+        {"id": "pole", "label": "灯杆", "primitive": "cylinder", "representation": "3d_volume"},
+        {"id": "base", "label": "底座", "primitive": "dome", "representation": "3d_volume"}
+      ],
+      "connectors": [
+        {"id": "shade_close", "type": "wrap_seam", "from_part": "shade", "to_part": "shade", "order": 1},
+        {"id": "pole_join", "type": "slot_insert", "from_part": "pole", "to_part": "base", "order": 2},
+        {"id": "shade_join", "type": "slot_insert", "from_part": "shade", "to_part": "pole", "order": 3}
+      ],
+      "cut_policy": {"prefer": ["shade_back", "base_bottom"], "protect": ["front_shade"]},
+      "manual_order": ["base", "pole", "shade"]
+    },
+    {
+      "id": "penguin",
+      "display_name": "企鹅",
+      "category": "animal",
+      "strategy": "low_poly_stylized",
+      "parts": [
+        {"id": "body", "label": "身体", "primitive": "oval_polyhedron", "representation": "3d_volume"},
+        {"id": "head", "label": "头部", "primitive": "oval_polyhedron", "representation": "3d_volume"},
+        {"id": "wings", "label": "翅膀", "primitive": "leaf_plate", "representation": "2d_insert"},
+        {"id": "beak", "label": "嘴", "primitive": "cone", "representation": "2d_insert"},
+        {"id": "eyes", "label": "眼睛", "primitive": "flat_applique", "representation": "2d_applique"},
+        {"id": "feet", "label": "脚", "primitive": "flat_applique", "representation": "2d_insert"}
+      ],
+      "connectors": [
+        {"id": "body_close", "type": "glue_tab", "from_part": "body", "to_part": "body", "order": 1},
+        {"id": "head_join", "type": "glue_tab", "from_part": "head", "to_part": "body", "order": 2},
+        {"id": "wing_join", "type": "slot_insert", "from_part": "wings", "to_part": "body", "order": 3},
+        {"id": "face_layer", "type": "layer_stack", "from_part": "eyes", "to_part": "head", "order": 4},
+        {"id": "beak_join", "type": "slot_insert", "from_part": "beak", "to_part": "head", "order": 5},
+        {"id": "feet_join", "type": "slot_insert", "from_part": "feet", "to_part": "body", "order": 6}
+      ],
+      "cut_policy": {"prefer": ["back_body", "under_head"], "protect": ["face", "belly_patch"]},
+      "manual_order": ["body", "head", "wings", "eyes", "beak", "feet"]
+    },
+    {
+      "id": "fish",
+      "display_name": "鱼",
+      "category": "animal",
+      "strategy": "low_poly_stylized",
+      "parts": [
+        {"id": "body", "label": "鱼身", "primitive": "oval_polyhedron", "representation": "3d_volume"},
+        {"id": "tail", "label": "尾鳍", "primitive": "leaf_plate", "representation": "2d_insert"},
+        {"id": "fins", "label": "鱼鳍", "primitive": "leaf_plate", "representation": "2d_insert"},
+        {"id": "eyes", "label": "眼睛", "primitive": "flat_applique", "representation": "2d_applique"}
+      ],
+      "connectors": [
+        {"id": "body_close", "type": "glue_tab", "from_part": "body", "to_part": "body", "order": 1},
+        {"id": "tail_join", "type": "slot_insert", "from_part": "tail", "to_part": "body", "order": 2},
+        {"id": "fin_join", "type": "slot_insert", "from_part": "fins", "to_part": "body", "order": 3},
+        {"id": "eye_layer", "type": "layer_stack", "from_part": "eyes", "to_part": "body", "order": 4}
+      ],
+      "cut_policy": {"prefer": ["belly", "back_tail_side"], "protect": ["eye_area", "side_profile"]},
+      "manual_order": ["body", "tail", "fins", "eyes"]
+    },
+    {
+      "id": "rabbit",
+      "display_name": "兔子",
+      "category": "animal",
+      "strategy": "low_poly_stylized",
+      "parts": [
+        {"id": "body", "label": "身体", "primitive": "oval_polyhedron", "representation": "3d_volume"},
+        {"id": "head", "label": "头部", "primitive": "oval_polyhedron", "representation": "3d_volume"},
+        {"id": "ears", "label": "耳朵", "primitive": "leaf_plate", "representation": "2d_insert"},
+        {"id": "eyes", "label": "眼睛", "primitive": "flat_applique", "representation": "2d_applique"},
+        {"id": "tail", "label": "尾巴", "primitive": "dome", "representation": "3d_volume"}
+      ],
+      "connectors": [
+        {"id": "body_close", "type": "glue_tab", "from_part": "body", "to_part": "body", "order": 1},
+        {"id": "head_join", "type": "glue_tab", "from_part": "head", "to_part": "body", "order": 2},
+        {"id": "ear_join", "type": "slot_insert", "from_part": "ears", "to_part": "head", "order": 3},
+        {"id": "eye_layer", "type": "layer_stack", "from_part": "eyes", "to_part": "head", "order": 4},
+        {"id": "tail_join", "type": "glue_tab", "from_part": "tail", "to_part": "body", "order": 5}
+      ],
+      "cut_policy": {"prefer": ["back_body", "under_head"], "protect": ["face", "ear_front"]},
+      "manual_order": ["body", "head", "ears", "eyes", "tail"]
+    }
+  ]
+}

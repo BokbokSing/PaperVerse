@@ -1,0 +1,16 @@
+ARG BASE_IMAGE=agentd-lowpoly-p3sam:latest
+FROM ${BASE_IMAGE}
+
+USER root
+# ARM64/GB10 has no matching official wheel, so build the official release from
+# source with one compiler worker. This image is optional: Sonata's documented
+# non-Flash path remains the production fallback until this build is validated.
+ENV MAX_JOBS=1 \
+    NVCC_THREADS=1 \
+    FLASH_ATTN_CUDA_ARCHS=121 \
+    TORCH_CUDA_ARCH_LIST=12.1
+RUN pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ ninja packaging \
+    && pip install --no-cache-dir --no-build-isolation --index-url https://mirrors.aliyun.com/pypi/simple/ flash-attn==2.8.3 \
+    && python3 -c 'import flash_attn; print("FlashAttention", flash_attn.__version__)'
+
+ENTRYPOINT []

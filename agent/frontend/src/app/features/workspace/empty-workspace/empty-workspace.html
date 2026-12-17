@@ -1,0 +1,96 @@
+<section
+  class="empty-workspace"
+  aria-labelledby="empty-workspace-title"
+  [attr.data-empty-mode]="mode()"
+>
+  <header class="empty-workspace__intro">
+    <h1 id="empty-workspace-title">
+      {{ mode() === 'project' ? '开始这个纸模项目' : '开始你的第一个纸模项目' }}
+    </h1>
+    <p>填写制作目标，可选上传参考图。提交后将在 DGX 上开始制作。</p>
+  </header>
+
+  <div class="empty-workspace__starters">
+    <article class="starter-card starter-card--reference">
+      <header>
+        <ng-icon [svg]="uploadIcon" size="19" aria-hidden="true" />
+        <h2>上传参考图</h2>
+      </header>
+      <p>参考图会安全上传到项目中，并作为后续建模依据。</p>
+      <button #uploadButton type="button" (click)="imageRequested.emit(uploadButton)">
+        {{ referenceFileName() ? '更换图片' : '选择参考图' }}
+      </button>
+      @if (referenceFileName(); as fileName) {
+        <small class="starter-card__file">已选择：{{ fileName }}</small>
+      }
+    </article>
+
+    <article class="starter-card starter-card--prompt">
+      <header>
+        <ng-icon [svg]="sparklesIcon" size="19" aria-hidden="true" />
+        <h2>制作目标</h2>
+      </header>
+      <textarea
+        rows="4"
+        aria-label="制作目标与物体描述"
+        placeholder="例如：制作一个黄色低多边形香蕉纸模，保留弯曲轮廓和两端蒂部"
+        [value]="prompt()"
+        (input)="updatePrompt($event)"
+      ></textarea>
+    </article>
+  </div>
+
+  <fieldset class="route-picker">
+    <legend>选择制作路径</legend>
+    <div class="route-picker__options">
+      <label>
+        <input type="radio" name="manufacturing-route" value="template" checked (change)="selectRoute($event)" />
+        <span><strong>标准纸模</strong><small>稳定通用，适合大多数物体</small></span>
+      </label>
+      <label>
+        <input type="radio" name="manufacturing-route" value="vsa_layer_a" (change)="selectRoute($event)" />
+        <span><strong>精细低多边形</strong><small>保留更多轮廓与平面结构</small></span>
+      </label>
+      <label>
+        <input type="radio" name="manufacturing-route" value="partfield_mc" (change)="selectRoute($event)" />
+        <span><strong>积木分件</strong><small>按部件生成方块化组合结构</small></span>
+      </label>
+      <label>
+        <input type="radio" name="manufacturing-route" value="house_v22" (change)="selectRoute($event)" />
+        <span><strong>建筑纸模</strong><small>用于房屋、建筑和立面展开</small></span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="delivery-picker">
+    <legend>附加交付</legend>
+    <label [class.delivery-picker__option--disabled]="manufacturingRoute() === 'house_v22'">
+      <input
+        type="checkbox"
+        name="include-cross-view-cartoon"
+        [checked]="includeCrossViewCartoon()"
+        [disabled]="manufacturingRoute() === 'house_v22'"
+        (change)="toggleCrossViewCartoon($event)"
+      />
+      <span>
+        <strong>生成五视图概念图</strong>
+        <small>
+          {{ manufacturingRoute() === 'house_v22'
+            ? '建筑纸模暂不支持此附加项'
+            : '从 3D 模型生成五个统一视角，完成后需要人工确认主体一致性' }}
+        </small>
+      </span>
+    </label>
+  </fieldset>
+
+  <div class="empty-workspace__blank">
+    <div class="empty-workspace__ticket" aria-hidden="true">
+      <ng-icon [svg]="cpuIcon" size="38" />
+    </div>
+    <h2>执行配置：DGX CUDA</h2>
+    <p>提交后会依次完成：理解需求 → 制作模型 → 生成展开图 → 检查并打包。</p>
+    <button type="button" [disabled]="!canCreate()" (click)="create()">
+      {{ busy() ? '正在创建…' : '创建项目并开始' }}
+    </button>
+  </div>
+</section>

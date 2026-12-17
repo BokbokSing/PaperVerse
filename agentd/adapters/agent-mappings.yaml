@@ -1,0 +1,57 @@
+# Agent Adapter Mappings
+# Maps each agent's native tool names to agentd standard tool vocabulary.
+#
+# Format:
+#   <agent-name>:
+#     native_tool_name: standard_vocab_name
+#
+# Agents implement the tools they can; unmapped tools are reported as unavailable.
+
+claude-code:
+  Read:               io/read
+  Write:              io/write
+  Edit:               io/edit
+  Bash:               shell/exec
+  Glob:               search/files
+  Grep:               search/grep
+  WebFetch:           web/fetch
+  WebSearch:          web/search
+  Task:               agent/run
+  # agent/poll        — not natively available (via claude -p --output-format json polling)
+  # agent/cancel      — not natively available (via Bash kill)
+
+hermes:
+  file_read:          io/read
+  file_write:         io/write
+  file_edit:          io/edit
+  list_directory:     io/list
+  terminal:           shell/exec
+  search_files:       search/files
+  search_content:     search/grep
+  web_fetch:          web/fetch
+  web_search:         web/search
+  delegate_task:      agent/run
+  process_poll:       agent/poll
+  process_kill:       agent/cancel
+  memory_add:         memory/add
+  memory_search:      memory/search
+
+codex:
+  Read:               io/read
+  Write:              io/write
+  Edit:               io/edit
+  Bash:               shell/exec
+  Glob:               search/files
+  Grep:               search/grep
+  WebFetch:           web/fetch
+  WebSearch:          web/search
+  # agent/*           — not natively available (via Bash codex exec wrapping)
+
+opencode:
+  read:               io/read
+  write:              io/write
+  edit:               io/edit
+  bash:               shell/exec
+  glob:               search/files
+  grep:               search/grep
+  # agent/*           — not natively available

@@ -1,0 +1,21 @@
+preset:
+  name: agentd-mcp
+  description: Local AgentD MCP SSE endpoint for the LowPoly DAG
+
+network_policies:
+  agentd_mcp:
+    name: agentd-mcp
+    endpoints:
+      - host: host.docker.internal
+        port: 9119
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: GET, path: "/**" }
+          - allow: { method: POST, path: "/**" }
+    binaries:
+      - { path: /usr/local/bin/hermes }
+      - { path: /sandbox/hermes }
+      - { path: /opt/hermes/.venv/bin/python }
+      - { path: /opt/hermes/.venv/bin/python3 }
+      - { path: /usr/bin/curl }

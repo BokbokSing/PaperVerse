@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "static_controls": [
+    {"id": "agent_attest", "selector": "#agent-attest", "coverage": "policy_state_or_click"},
+    {"id": "stage_provide", "selector": ".workflow-step[data-stage='provide_object']", "coverage": "click"},
+    {"id": "stage_subject", "selector": ".workflow-step[data-stage='confirm_subject']", "coverage": "click"},
+    {"id": "stage_3d", "selector": ".workflow-step[data-stage='inspect_3d']", "coverage": "click"},
+    {"id": "stage_papercraft", "selector": ".workflow-step[data-stage='design_papercraft']", "coverage": "click"},
+    {"id": "stage_assembly", "selector": ".workflow-step[data-stage='print_assemble']", "coverage": "click"},
+    {"id": "mode_text", "selector": ".mode-button[data-mode='text']", "coverage": "click"},
+    {"id": "mode_images", "selector": ".mode-button[data-mode='images']", "coverage": "click"},
+    {"id": "mode_video", "selector": ".mode-button[data-mode='video']", "coverage": "click"},
+    {"id": "start", "selector": "#start-run", "coverage": "validation_and_real_click"},
+    {"id": "approve", "selector": "#approve-action", "coverage": "policy_state_or_click"},
+    {"id": "stop", "selector": "#stop-action", "coverage": "policy_state_or_click"},
+    {"id": "viewer_source", "selector": "[data-viewer-mode='source']", "coverage": "click"},
+    {"id": "viewer_3d", "selector": "[data-viewer-mode='model3d']", "coverage": "click"},
+    {"id": "viewer_document", "selector": "[data-viewer-mode='document']", "coverage": "click"},
+    {"id": "viewer_report", "selector": "[data-viewer-mode='text']", "coverage": "click"},
+    {"id": "review_continue", "selector": "#review-continue", "coverage": "review_policy_state"},
+    {"id": "review_rerun", "selector": "#review-rerun", "coverage": "review_policy_state"},
+    {"id": "review_return", "selector": "#review-return", "coverage": "review_policy_state"}
+  ],
+  "dynamic_controls": [
+    {"id": "artifact_view", "selector": ".asset-view", "coverage": "real_artifact_click"},
+    {"id": "artifact_download", "selector": ".asset-download", "coverage": "real_artifact_request"},
+    {"id": "timeline_event", "selector": ".event-button", "coverage": "real_event_click"},
+    {"id": "review_gate", "selector": ".review-gate", "coverage": "real_review_click"}
+  ],
+  "inputs": ["text", "images", "video", "execution_profile"],
+  "required_output_classes": ["source", "image", "model3d", "document", "report", "manual", "package"]
+}

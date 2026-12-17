@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/schemas/human_review_decision.v1.json",
+  "title": "HumanReviewDecision V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "decision_id", "run_id", "sequence", "action", "stage", "resulting_status", "resulting_stage", "actor", "created_at", "previous_decision_sha256", "sha256"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "decision_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "sequence": {"type": "integer", "minimum": 1},
+    "action": {"enum": ["approve", "continue_diagnostic", "edit", "select", "rerun", "return", "stop"]},
+    "stage": {"type": "string", "minLength": 1},
+    "review_id": {"type": ["string", "null"]},
+    "constraints": {"type": "object"},
+    "selected_candidate": {},
+    "note": {"type": "string"},
+    "resulting_status": {"type": "string"},
+    "resulting_stage": {"type": "string"},
+    "actor": {"const": "user"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "previous_decision_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/agent_command.v1.json",
+  "title": "AgentCommand V1",
+  "type": "object",
+  "required": ["schema_version", "command_id", "project_id", "run_id", "stage", "execution_profile", "permitted_tools", "callback_url", "idempotency_key"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "command_id": {"type": "string"},
+    "project_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "stage": {"type": "string"},
+    "execution_profile": {"enum": ["mac_local", "dgx_cuda"]},
+    "intent": {"type": "string"},
+    "sources": {"type": "array", "items": {"type": "object"}},
+    "permitted_tools": {"type": "array", "items": {"type": "string"}},
+    "permitted_tool_specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version"],
+        "properties": {
+          "name": {"type": "string"},
+          "version": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "capability_snapshot": {
+      "type": "object",
+      "required": ["toolset_sha256", "gateway_profile", "hermes_agent_id"],
+      "properties": {
+        "toolset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "gateway_profile": {"type": "string"},
+        "hermes_agent_id": {"type": "string"},
+        "registration_mode": {"enum": ["exact_tools", "gateway_dynamic"]}
+      },
+      "additionalProperties": false
+    },
+    "execution_policy": {
+      "type": "object",
+      "required": ["automatic_stage_attempt_limit", "automatic_repair_enabled", "failed_gate_action"],
+      "properties": {
+        "automatic_stage_attempt_limit": {"const": 1},
+        "automatic_repair_enabled": {"const": false},
+        "failed_gate_action": {"const": "continue_diagnostic"}
+      },
+      "additionalProperties": false
+    },
+    "callback_url": {"type": "string"},
+    "callback_auth": {"type": "object"},
+    "idempotency_key": {"type": "string"}
+  },
+  "additionalProperties": false
+}

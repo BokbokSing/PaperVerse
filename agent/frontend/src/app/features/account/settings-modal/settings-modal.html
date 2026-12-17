@@ -1,0 +1,94 @@
+<article class="settings-modal" [attr.aria-busy]="saving()">
+  <header>
+    <h1>设置 <span>Settings</span></h1>
+    <pv-icon-button
+      label="关闭设置"
+      tooltip=""
+      [icon]="closeIcon"
+      [disabled]="saving()"
+      (activated)="closeRequested.emit()"
+    />
+  </header>
+
+  <div class="settings-modal__body">
+    <label class="settings-modal__field">
+      <span><strong>语言设置</strong> Language</span>
+      <select [value]="settings().language" [disabled]="saving()" (change)="selectLanguage($event)">
+        <option value="zh-CN">中文　Simplified Chinese</option>
+        <option value="en-US">English　United States</option>
+      </select>
+    </label>
+
+    <section class="settings-modal__section" aria-labelledby="theme-title">
+      <h2 id="theme-title">外观主题 <span>Theme</span></h2>
+      <pv-segmented-control
+        class="settings-modal__theme"
+        ariaLabel="选择外观主题"
+        variant="brand"
+        [options]="themeOptions"
+        [value]="settings().theme"
+        [disabled]="saving()"
+        (valueChange)="selectTheme($event)"
+      />
+    </section>
+
+    <section class="settings-modal__section" aria-labelledby="notifications-title">
+      <h2 id="notifications-title">通知设置 <span>Notifications</span></h2>
+      <div class="settings-modal__toggle-row">
+        <p><strong>邮件通知</strong><span>Email notifications for new creative tips</span></p>
+        <pv-toggle
+          label="邮件通知"
+          [checked]="settings().emailNotifications"
+          [disabled]="saving()"
+          (checkedChange)="patchRequested.emit({ emailNotifications: $event })"
+        />
+      </div>
+      <div class="settings-modal__toggle-row">
+        <p><strong>系统通知</strong><span>System push alerts and agent updates</span></p>
+        <pv-toggle
+          label="系统通知"
+          [checked]="settings().systemNotifications"
+          [disabled]="saving()"
+          (checkedChange)="patchRequested.emit({ systemNotifications: $event })"
+        />
+      </div>
+    </section>
+
+    <section class="settings-modal__section" aria-labelledby="security-title">
+      <h2 id="security-title">账户安全 <span>Account Security</span></h2>
+      <button
+        class="settings-modal__password"
+        type="button"
+        [disabled]="saving()"
+        (click)="passwordRequested.emit()"
+      >
+        <ng-icon [svg]="lockIcon" size="16" aria-hidden="true" />
+        修改密码 <span>Change password</span>
+      </button>
+    </section>
+
+    @if (error()) {
+      <p class="settings-modal__error" role="alert">{{ error() }}</p>
+    }
+  </div>
+
+  <footer>
+    <button
+      class="settings-modal__button settings-modal__button--cancel"
+      type="button"
+      [disabled]="saving()"
+      (click)="cancelRequested.emit()"
+    >
+      取消 <span>Cancel</span>
+    </button>
+    <button
+      class="settings-modal__button settings-modal__button--save"
+      type="button"
+      [disabled]="saving() || !dirty()"
+      (click)="saveRequested.emit()"
+    >
+      <ng-icon [svg]="saveIcon" size="16" aria-hidden="true" />
+      {{ saving() ? '保存中…' : '保存更改' }} <span>Save Changes</span>
+    </button>
+  </footer>
+</article>

@@ -1,0 +1,20 @@
+[openshell]
+version = 1
+
+[openshell.gateway]
+compute_drivers = ["docker"]
+disable_tls = true
+
+[openshell.gateway.gateway_jwt]
+signing_key_path = "/config/jwt/signing.pem"
+public_key_path = "/config/jwt/public.pem"
+kid_path = "/config/jwt/kid"
+gateway_id = "lowpoly-compose"
+ttl_secs = 0
+
+[openshell.gateway.auth]
+# The Compose template binds the gateway to host loopback. Do not expose it.
+allow_unauthenticated_users = true
+
+[openshell.drivers.docker]
+supervisor_bin = "/usr/local/bin/openshell-sandbox"

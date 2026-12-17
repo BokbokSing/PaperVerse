@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "tools": [
+    {
+      "name": "system.preflight",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "required_cuda": true
+    },
+    {
+      "name": "artifact.inspect",
+      "version": "1.0.0",
+      "kind": "builtin",
+      "path_fields": ["inputs.path"]
+    },
+    {
+      "name": "media.prepare_views",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_SAM2_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/prepare_hunyuan_multiview_capture.py",
+      "required_paths": ["vendor/sam2", "vendor/sam2/checkpoints/sam2.1_hiera_tiny.pt"],
+      "required_python_paths": ["agent/domain", "vendor/sam2"],
+      "required_python_modules": ["sam2.sam2_image_predictor"],
+      "path_list_fields": ["inputs.paths"],
+      "argv": ["--object-id", "${inputs.object_id}", "--input", "${inputs.paths...}", "--preferred-device", "cuda", "--asset-root", "${job.output_dir}/assets", "--artifact-root", "${job.output_dir}/reports", "--manifest", "${job.output_dir}/hunyuan_mv_input_manifest.json"]
+    },
+    {
+      "name": "media.prepare_text_views",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_SAM2_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/prepare_hunyuan_multiview_capture.py",
+      "required_paths": ["vendor/sam2", "vendor/sam2/checkpoints/sam2.1_hiera_tiny.pt"],
+      "required_python_paths": ["agent/domain", "vendor/sam2"],
+      "required_python_modules": ["sam2.sam2_image_predictor"],
+      "required_any_env": ["EXTERNAL_IMAGE_API_TOKEN"],
+      "argv": ["--object-id", "${inputs.object_id}", "--prompt", "${inputs.prompt}", "--preferred-device", "cuda", "--asset-root", "${job.output_dir}/assets", "--artifact-root", "${job.output_dir}/reports", "--manifest", "${job.output_dir}/hunyuan_mv_input_manifest.json"]
+    },
+    {
+      "name": "shape.hunyuan3d_2mv",
+      "version": "1.0.0",
+      "kind": "provider_http",
+      "provider_id": "hunyuan_shape",
+      "timeout_seconds": 7200,
+      "path_fields": ["inputs.manifest"],
+      "shared_storage_required": true
+    },
+    {
+      "name": "segment.p3sam",
+      "version": "1.0.0",
+      "kind": "provider_http",
+      "provider_id": "p3sam",
+      "timeout_seconds": 7200,
+      "path_fields": ["inputs.mesh"],
+      "shared_storage_required": true
+    },
+    {
+      "name": "segment.partfield",
+      "version": "1.0.0",
+      "kind": "provider_http",
+      "provider_id": "partfield",
+      "timeout_seconds": 7200,
+      "path_fields": ["inputs.mesh"],
+      "shared_storage_required": true
+    },
+    {
+      "name": "abstract.partfield_mc",
+      "version": "1.0.0",
+      "kind": "provider_http",
+      "provider_id": "partfield",
+      "timeout_seconds": 3600,
+      "path_fields": ["inputs.source_mesh", "inputs.normalized_mesh", "inputs.labels"],
+      "shared_storage_required": true
+    },
+    {
+      "name": "texture.hunyuan3d_paint",
+      "version": "1.0.0",
+      "kind": "provider_http",
+      "provider_id": "hunyuan_paint",
+      "timeout_seconds": 10800,
+      "path_fields": ["inputs.manifest", "inputs.input_glb", "inputs.source_image"],
+      "shared_storage_required": true
+    },
+    {
+      "name": "image.cross_view_cartoon_five",
+      "version": "1.0.0",
+      "kind": "provider_http",
+      "provider_id": "crossview_cartoon",
+      "timeout_seconds": 5400,
+      "path_fields": ["inputs.input_glb"],
+      "shared_storage_required": true
+    },
+    {
+      "name": "papercraft.pipeline",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_multiview_papercraft_pipeline.py",
+      "required_commands": ["blender"],
+      "path_fields": ["inputs.assets_root"],
+      "argv": ["--object-id", "${inputs.object_id}", "--assets-root", "${inputs.assets_root}", "--output-root", "${job.output_dir}", "--paper", "${parameters.paper|A4}", "--tab-width-mm", "${parameters.tab_width_mm|6.0}"]
+    },
+    {
+      "name": "abstract.plan", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_abstract_plan_tool.py",
+      "path_fields": ["inputs.source_mesh", "inputs.part_segments"],
+      "argv": ["--source-mesh", "${inputs.source_mesh}", "--part-segments", "${inputs.part_segments}", "--output-dir", "${job.output_dir}", "--complexity-budget", "${parameters.complexity_budget|12}"]
+    },
+    {
+      "name": "abstract.build", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_abstract_mesh_tool.py",
+      "required_python_modules": ["numpy", "trimesh", "src.lowpoly_paper.vsa_layer_a.pipeline"],
+      "required_python_paths": ["agent/domain"],
+      "path_fields": ["inputs.source_mesh", "inputs.primitive_graph", "inputs.partfield_mesh"],
+      "argv": ["--source-mesh", "${inputs.source_mesh}", "--output-dir", "${job.output_dir}", "--backend", "${parameters.backend|auto}", "--fallback-backend", "${parameters.fallback_backend|auto}", "--vsa-budgets", "${parameters.vsa_budgets|128,192,256}", "--vsa-thresholds", "${parameters.vsa_thresholds|0.15,0.3,0.6}", "--vsa-metric", "${parameters.vsa_metric|l21}", "--vsa-switch-sweeps", "${parameters.vsa_switch_sweeps|20}", "--vsa-maximum-self-intersection-pairs", "${parameters.vsa_maximum_self_intersection_pairs|16}", "--vsa-extremal-refinement-enabled", "${parameters.vsa_extremal_refinement_enabled|true}"],
+      "optional_argv": [{"flag": "--primitive-graph", "value": "inputs.primitive_graph"}, {"flag": "--partfield-mesh", "value": "inputs.partfield_mesh"}]
+    },
+    {
+      "name": "connector.solve", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_connector_tool.py",
+      "path_fields": ["inputs.recipe", "inputs.primitive_graph"],
+      "argv": ["--recipe", "${inputs.recipe}", "--primitive-graph", "${inputs.primitive_graph}", "--output-dir", "${job.output_dir}", "--joint-type-policy", "${parameters.joint_type_policy|auto}", "--assembly-clearance-mm", "${parameters.assembly_clearance_mm|0.4}"]
+    },
+    {
+      "name": "papercraft.cutplan", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_cutplan_tool.py",
+      "path_fields": ["inputs.recipe", "inputs.primitive_graph", "inputs.connector_plan"],
+      "argv": ["--recipe", "${inputs.recipe}", "--primitive-graph", "${inputs.primitive_graph}", "--connector-plan", "${inputs.connector_plan}", "--output-dir", "${job.output_dir}", "--glue-tab-width-mm", "${parameters.glue_tab_width_mm|6.0}", "--tab-side", "${parameters.tab_side|outside}"]
+    },
+    {
+      "name": "papercraft.unfold", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_unfold_tool.py",
+      "path_fields": ["inputs.abstract_mesh"],
+      "argv": ["--abstract-mesh", "${inputs.abstract_mesh}", "--output-dir", "${job.output_dir}", "--paper", "${parameters.paper|A4}", "--tab-width-mm", "${parameters.tab_width_mm|6.0}"]
+    },
+    {
+      "name": "manual.compile", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_manual_compiler_tool.py",
+      "path_fields": ["inputs.recipe", "inputs.connector_plan", "inputs.cut_plan"],
+      "argv": ["--recipe", "${inputs.recipe}", "--connector-plan", "${inputs.connector_plan}", "--cut-plan", "${inputs.cut_plan}", "--output-dir", "${job.output_dir}", "--instruction-granularity", "${parameters.instruction_granularity|standard}"]
+    },
+    {
+      "name": "quality.review", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_quality_review_tool.py",
+      "path_fields": ["inputs.abstract_mesh", "inputs.recipe", "inputs.segments", "inputs.semantic_parts", "inputs.part_segments", "inputs.primitive_graph", "inputs.connector_plan", "inputs.source_profile"],
+      "argv": ["--abstract-mesh", "${inputs.abstract_mesh}", "--output-dir", "${job.output_dir}", "--paper", "${parameters.paper|A4}", "--tab-width-mm", "${parameters.tab_width_mm|6.0}"],
+      "optional_argv": [{"flag": "--recipe", "value": "inputs.recipe"}, {"flag": "--segments", "value": "inputs.segments"}, {"flag": "--semantic-parts", "value": "inputs.semantic_parts"}, {"flag": "--part-segments", "value": "inputs.part_segments"}, {"flag": "--primitive-graph", "value": "inputs.primitive_graph"}, {"flag": "--connector-plan", "value": "inputs.connector_plan"}, {"flag": "--source-profile", "value": "inputs.source_profile"}]
+    },
+    {
+      "name": "architecture.house_analyze", "version": "1.0.0", "kind": "provider_http",
+      "provider_id": "house_v22", "timeout_seconds": 300,
+      "path_fields": ["inputs.image"], "shared_storage_required": true
+    },
+    {
+      "name": "papercraft.house_compile", "version": "1.0.0", "kind": "provider_http",
+      "provider_id": "house_v22", "timeout_seconds": 14400,
+      "path_fields": ["inputs.image", "inputs.analysis"], "shared_storage_required": true
+    },
+    {
+      "name": "quality.house_review", "version": "1.0.0", "kind": "provider_http",
+      "provider_id": "house_v22", "timeout_seconds": 900,
+      "path_fields": ["inputs.image", "inputs.bundle"], "shared_storage_required": true
+    },
+    {
+      "name": "product.package", "version": "1.0.0", "kind": "subprocess",
+      "executable_env": "LOWPOLY_GEOMETRY_PYTHON", "executable_default": "python3",
+      "script": "agent/domain/scripts/run_product_package_tool.py",
+      "path_list_fields": ["inputs.artifacts"],
+      "argv": ["--object-id", "${inputs.object_id}", "--artifact", "${inputs.artifacts...}", "--output-dir", "${job.output_dir}", "--deliverable-profile", "${parameters.deliverable_profile|full}"]
+    }
+  ]
+}

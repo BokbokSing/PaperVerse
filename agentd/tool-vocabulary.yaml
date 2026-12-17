@@ -1,0 +1,126 @@
+# agentd Unified Tool Vocabulary
+# Version: 0.1.0
+# Standard: MCP SEP-986 (namespace/verb format)
+#
+# Every agentd-compatible tool name MUST use this vocabulary.
+# Agent adapters map their native tool names to these standard names.
+
+vocabulary:
+  # ── File I/O ─────────────────────────────────────────────────────
+  io/read:
+    description: "Read file contents. Accepts path and optional offset/limit."
+    parameters: [path, offset, limit]
+    semantics: "Returns file content as text. Path is relative to workspace root."
+
+  io/write:
+    description: "Write content to a file. Creates or overwrites."
+    parameters: [path, content]
+    semantics: "Overwrites existing file. Path is relative to workspace root."
+
+  io/edit:
+    description: "Find-and-replace edit in an existing file."
+    parameters: [path, old_string, new_string]
+    semantics: "Exact string match required. Fails if old_string is not unique."
+
+  io/list:
+    description: "List directory contents."
+    parameters: [path]
+    semantics: "Returns list of files and directories."
+
+  # ── Shell ────────────────────────────────────────────────────────
+  shell/exec:
+    description: "Execute a shell command and return stdout/stderr."
+    parameters: [command, workdir, timeout]
+    semantics: "Non-interactive. Returns exit_code, stdout, stderr."
+
+  # ── Search ───────────────────────────────────────────────────────
+  search/grep:
+    description: "Search file contents with regex or literal string."
+    parameters: [pattern, path, include, exclude]
+    semantics: "Returns matching lines with file paths and line numbers."
+
+  search/files:
+    description: "Find files by name pattern."
+    parameters: [pattern, path]
+    semantics: "Glob-based file search."
+
+  # ── Web ──────────────────────────────────────────────────────────
+  web/fetch:
+    description: "Fetch and parse a web page."
+    parameters: [url, prompt]
+    semantics: "Returns markdown-converted content."
+
+  web/search:
+    description: "Search the web."
+    parameters: [query, allowed_domains, blocked_domains]
+    semantics: "Returns search result blocks with titles and URLs."
+
+  # ── Git ──────────────────────────────────────────────────────────
+  git/diff:
+    description: "Show working tree or commit diff."
+    parameters: [target, staged]
+    semantics: "Returns unified diff."
+
+  git/status:
+    description: "Show working tree status."
+    parameters: []
+    semantics: "Returns staged, unstaged, untracked files."
+
+  git/commit:
+    description: "Create a commit with message."
+    parameters: [message, files]
+    semantics: "Stages specified files and commits."
+
+  # ── Code ─────────────────────────────────────────────────────────
+  code/lint:
+    description: "Run linter on specified files."
+    parameters: [paths]
+    semantics: "Returns lint errors/warnings."
+
+  code/test:
+    description: "Run tests."
+    parameters: [paths, flags]
+    semantics: "Returns test results with pass/fail counts."
+
+  # ── Agent ────────────────────────────────────────────────────────
+  agent/run:
+    description: "Spawn an agent task asynchronously."
+    parameters: [task, agent, model, persona, workdir, max_turns]
+    semantics: "Returns task_id. Use agent/poll for status."
+
+  agent/poll:
+    description: "Check agent task status."
+    parameters: [task_id]
+    semantics: "Returns status (running/completed/failed) and partial output."
+
+  agent/result:
+    description: "Get completed task result."
+    parameters: [task_id]
+    semantics: "Returns full output, files_changed, tokens_used, session_id."
+
+  agent/cancel:
+    description: "Cancel a running task."
+    parameters: [task_id]
+    semantics: "Sends interrupt signal and cleans up."
+
+  # ── Memory ───────────────────────────────────────────────────────
+  memory/add:
+    description: "Add a memory entry."
+    parameters: [content, category, tags]
+    semantics: "Persists to shared memory store."
+
+  memory/search:
+    description: "Search memory entries semantically."
+    parameters: [query, category, limit]
+    semantics: "Returns ranked relevant memories."
+
+  # ── Session ──────────────────────────────────────────────────────
+  session/list:
+    description: "List historical sessions."
+    parameters: [agent, limit, status]
+    semantics: "Returns session metadata with ids."
+
+  session/resume:
+    description: "Resume a previous session."
+    parameters: [session_id]
+    semantics: "Restores conversation context."

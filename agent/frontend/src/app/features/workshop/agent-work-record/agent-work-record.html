@@ -1,0 +1,109 @@
+<aside class="agent-record" aria-labelledby="agent-record-title">
+  <header class="agent-record__header">
+    <div>
+      <ng-icon
+        [svg]="task().category === 'document' ? documentIcon : makingIcon"
+        size="18"
+        aria-hidden="true"
+      />
+      <span>
+        <strong id="agent-record-title">{{ task().name }}</strong>
+        <small>{{ task().category === 'document' ? '文书类 Agent' : '3D 制作类 Agent' }}</small>
+      </span>
+    </div>
+    <pv-icon-button
+      label="关闭 Agent 工作记录"
+      tooltip="关闭记录"
+      variant="ghost"
+      size="sm"
+      [icon]="closeIcon"
+      (activated)="closeRequested.emit()"
+    />
+  </header>
+
+  <section class="agent-record__summary" aria-label="Agent 当前状态">
+    <div>
+      <span>{{ stageLabel(task().stage) }}</span>
+      <strong>{{ task().currentTask }}</strong>
+    </div>
+    <pv-progress-bar
+      [value]="task().progress"
+      [label]="task().name + '当前进度'"
+      [showLabel]="false"
+      [showValue]="true"
+      [tone]="task().status === 'blocked' ? 'accent' : 'brand'"
+    />
+    <div class="agent-record__capabilities" aria-label="Agent 能力">
+      @for (capability of task().capabilities; track capability) {
+        <span>{{ capability }}</span>
+      } @empty {
+        <span>能力信息待后端接入</span>
+      }
+    </div>
+  </section>
+
+  <section class="agent-record__body" aria-live="polite">
+    @if (loading()) {
+      <div class="agent-record__state" role="status">
+        <i aria-hidden="true"></i>
+        <span>正在读取当前项目工作记录…</span>
+      </div>
+    } @else if (error()) {
+      <div class="agent-record__state agent-record__state--error" role="alert">
+        <span>{{ error() }}</span>
+        <button type="button" (click)="retryRequested.emit()">
+          <ng-icon [svg]="retryIcon" size="15" aria-hidden="true" />
+          重试
+        </button>
+      </div>
+    } @else if (record(); as loadedRecord) {
+      @for (entry of loadedRecord.entries; track entry.id) {
+        <article class="agent-record__entry" [attr.data-record-status]="entry.status">
+          <header>
+            <strong>{{ stageLabel(entry.stage) }}</strong>
+            <span>{{ recordStatusLabel(entry.status) }}</span>
+          </header>
+          <dl>
+            <div>
+              <dt>输入</dt>
+              <dd>{{ entry.input }}</dd>
+            </div>
+            @if (entry.output) {
+              <div>
+                <dt>输出</dt>
+                <dd>{{ entry.output }}</dd>
+              </div>
+            }
+            <div>
+              <dt>耗时</dt>
+              <dd>{{ durationLabel(entry.durationMs) }}</dd>
+            </div>
+            @if (entry.error) {
+              <div class="agent-record__error">
+                <dt>错误</dt>
+                <dd>{{ entry.error }}</dd>
+              </div>
+            }
+            @if (entry.nextStep) {
+              <div>
+                <dt>下一步</dt>
+                <dd>{{ entry.nextStep }}</dd>
+              </div>
+            }
+          </dl>
+          @if (entry.artifacts.length) {
+            <div class="agent-record__artifacts" aria-label="阶段产物">
+              @for (artifact of entry.artifacts; track artifact.id) {
+                <span>{{ artifact.label }}</span>
+              }
+            </div>
+          }
+        </article>
+      } @empty {
+        <p class="agent-record__empty">当前 Agent 还没有项目工作记录。</p>
+      }
+    } @else {
+      <p class="agent-record__empty">当前 Agent 还没有项目工作记录。</p>
+    }
+  </section>
+</aside>

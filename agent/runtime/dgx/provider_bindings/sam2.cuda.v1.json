@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "sam2",
+  "tools": [
+    {
+      "name": "segment.sam2_subject",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_subject_mask_sam2.py",
+      "required_paths": ["vendor/sam2/checkpoints/sam2.1_hiera_tiny.pt"],
+      "required_python_modules": ["sam2"],
+      "path_fields": ["inputs.request"],
+      "argv": ["--request", "${inputs.request}", "--output", "${job.output_dir}/subject_mask.json"]
+    },
+    {
+      "name": "segment.sam2_parts",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_part_mask_sam2.py",
+      "required_paths": ["vendor/sam2/checkpoints/sam2.1_hiera_tiny.pt"],
+      "required_python_modules": ["sam2"],
+      "path_fields": ["inputs.request"],
+      "argv": ["--request", "${inputs.request}", "--output", "${job.output_dir}/part_masks.json"]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "hunyuan_delight",
+  "tools": [{
+    "name": "image.hunyuan3d_delight",
+    "version": "1.0.0",
+    "kind": "subprocess",
+    "executable_default": "python3",
+    "script": "agent/domain/scripts/run_hunyuan_delight.py",
+    "required_paths": ["vendor/hunyuan3d_models/Hunyuan3D-2/hunyuan3d-delight-v2-0"],
+    "required_python_modules": ["hy3dgen.texgen"],
+    "path_fields": ["inputs.image"],
+    "argv": ["--input-image", "${inputs.image}", "--output-dir", "${job.output_dir}"]
+  }]
+}

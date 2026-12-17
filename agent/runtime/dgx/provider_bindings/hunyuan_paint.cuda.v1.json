@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "hunyuan_paint",
+  "tools": [
+    {
+      "name": "texture.hunyuan3d_paint",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_HUNYUAN_PAINT_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_hunyuan_official_texture.py",
+      "required_paths": ["vendor/Hunyuan3D-2", "vendor/hunyuan3d_models/Hunyuan3D-2/hunyuan3d-paint-v2-0", "vendor/hunyuan3d_models/Hunyuan3D-2/hunyuan3d-delight-v2-0"],
+      "required_python_paths": ["agent/domain"],
+      "required_python_modules": ["src.lowpoly_paper.hunyuan_paint_hybrid", "hy3dgen.texgen"],
+      "path_fields": ["inputs.manifest", "inputs.input_glb", "inputs.source_image"],
+      "argv": ["--object-id", "${inputs.object_id}", "--manifest", "${inputs.manifest}", "--output-root", "${job.output_dir}", "--force-attempt", "--conditioning-view", "${parameters.conditioning_view|front}"],
+      "optional_argv": [
+        {"flag": "--input-glb", "value": "inputs.input_glb"},
+        {"flag": "--source-image", "value": "inputs.source_image"}
+      ]
+    }
+  ]
+}

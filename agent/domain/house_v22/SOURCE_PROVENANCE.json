@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "component": "house_papercraft",
+  "relationship": "project_source",
+  "integrated_path": "agent/domain/house_v22/project_source",
+  "import_policy": "runtime_source_closure_only",
+  "imported": {
+    "strategy_count": 23,
+    "scripts": [
+      "architecture_strategy_router.py",
+      "build_multi_architecture_papercraft_batch.py",
+      "papercraft_v13_output_adapter.py",
+      "build_circular_pavilion_rag_papercraft.py",
+      "build_spherical_glass_building_rag_papercraft.py",
+      "build_dome_cathedral_sketch_rag_papercraft.py",
+      "build_loop_tower_sketch_rag_papercraft.py",
+      "build_rag_corner_building_demo.py",
+      "build_sagrada_cathedral_sketch_rag_papercraft.py",
+      "build_sketch_rag_papercraft.py",
+      "query_papercraft_rag_kb.py"
+    ]
+  },
+  "excluded_non_source_materials": [
+    "config/roboflow.env",
+    "crawler_and_download_credentials",
+    "knowledge_base/creativepark_house_agent",
+    "raw_creative_park_pdfs_and_pages",
+    "benchmark_images_and_videos",
+    "champion_outputs",
+    "optional_legacy_reconstruction_sources",
+    "macos_project_virtual_environments_and_caches"
+  ]
+}

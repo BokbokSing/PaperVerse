@@ -1,0 +1,55 @@
+{
+  "version": "v1",
+  "profiles": [
+    {
+      "id": "manual_print",
+      "display_name": "Manual print and hand cut",
+      "paper_thickness_mm": 0.2,
+      "kerf_mm": 0.0,
+      "printer_margin_mm": 5.0,
+      "min_tab_width_mm": 4.0,
+      "min_label_height_mm": 2.5,
+      "line_style_mode": "color_and_dash",
+      "required_layers": ["outer_cut", "mountain_fold", "valley_fold", "glue_tab_outline", "label"],
+      "optional_layers": ["score", "glue_area", "texture_print", "warning"],
+      "qa_rules": ["black_and_white_readable", "labels_readable", "construction_not_cut"]
+    },
+    {
+      "id": "laser_cut",
+      "display_name": "Laser cut and score",
+      "paper_thickness_mm": 0.3,
+      "kerf_mm": 0.1,
+      "tab_bridge_width_mm": 0.25,
+      "inner_corner_policy": "loop",
+      "cut_order": ["texture_print", "score", "inner_cut", "outer_cut"],
+      "required_layers": ["outer_cut", "mountain_fold", "valley_fold"],
+      "optional_layers": ["inner_cut", "score", "slot_cut", "registration", "label"],
+      "qa_rules": ["kerf_present", "cut_order_present", "construction_not_cut", "inner_cut_before_outer_cut"]
+    },
+    {
+      "id": "print_then_cut",
+      "display_name": "Print then cut",
+      "paper_thickness_mm": 0.22,
+      "kerf_mm": 0.05,
+      "bleed_mm": 2.0,
+      "safe_text_margin_mm": 2.0,
+      "registration_marks": true,
+      "texture_alignment_required": true,
+      "required_layers": ["outer_cut", "registration", "texture_print", "label"],
+      "optional_layers": ["mountain_fold", "valley_fold", "score", "glue_tab_outline", "glue_area"],
+      "qa_rules": ["bleed_present", "registration_present", "texture_alignment_reported"]
+    },
+    {
+      "id": "soft_fill_papercraft",
+      "display_name": "Soft-fill papercraft",
+      "paper_thickness_mm": 0.16,
+      "kerf_mm": 0.0,
+      "requires_fill_material": true,
+      "rigidity_score_applicable": false,
+      "final_closure_required": true,
+      "required_layers": ["outer_cut", "valley_fold", "glue_tab_outline", "texture_print", "label"],
+      "optional_layers": ["score", "glue_area", "warning"],
+      "qa_rules": ["stuffing_step_present", "final_closure_access", "texture_priority_high"]
+    }
+  ]
+}

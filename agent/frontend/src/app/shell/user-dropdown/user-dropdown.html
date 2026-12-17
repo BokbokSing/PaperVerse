@@ -1,0 +1,25 @@
+<div class="user-dropdown" role="menu" aria-label="用户菜单">
+  <div class="user-dropdown__menu">
+    <button #firstItem type="button" role="menuitem" (click)="actionSelected.emit('profile')">
+      <ng-icon [svg]="profileIcon" size="19" aria-hidden="true" />
+      <strong>个人中心</strong>
+      <span>Profile</span>
+    </button>
+    <button type="button" role="menuitem" (click)="actionSelected.emit('settings')">
+      <ng-icon [svg]="settingsIcon" size="19" aria-hidden="true" />
+      <strong>设置</strong>
+      <span>Settings</span>
+    </button>
+    <hr />
+    <button
+      class="user-dropdown__logout"
+      type="button"
+      role="menuitem"
+      (click)="actionSelected.emit('logout')"
+    >
+      <ng-icon [svg]="logoutIcon" size="20" aria-hidden="true" />
+      <strong>退出登录</strong>
+      <span>Log out</span>
+    </button>
+  </div>
+</div>

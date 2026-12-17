@@ -1,0 +1,167 @@
+<section
+  class="active-workspace"
+  [attr.aria-labelledby]="'session-title-' + session().id"
+  [attr.data-session-id]="session().id"
+  [attr.data-session-stage]="session().stage"
+  [attr.data-agent-task-count]="session().agentTasks.length"
+>
+  <h1 class="pv-sr-only" [id]="'session-title-' + session().id">{{ session().title }}</h1>
+
+  <div class="active-workspace__scroll">
+    @if (session().notes.length === 0 && session().proposals.length === 0) {
+      <div class="active-workspace__blank">
+        <span>{{ session().backendRunId ? '制作任务' : '新项目' }}</span>
+        <h2>{{ session().title }}</h2>
+        <p>
+          {{
+            session().backendRunId
+              ? productionSummary(session())
+              : session().messages[0]?.content
+          }}
+        </p>
+        @if (session().backendRunId) {
+          <dl class="active-workspace__run-ticket">
+            <div>
+              <dt>任务编号</dt>
+              <dd>{{ session().backendRunId }}</dd>
+            </div>
+            <div>
+              <dt>执行配置</dt>
+              <dd>
+                {{
+                  session().executionProfile === 'dgx_cuda'
+                    ? 'DGX CUDA'
+                    : session().executionProfile
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>状态</dt>
+              <dd>{{ statusLabel(session().backendStatus) }}</dd>
+            </div>
+            <div>
+              <dt>制作步骤</dt>
+              <dd>{{ session().agentTasks.length }}</dd>
+            </div>
+          </dl>
+        }
+      </div>
+    } @else {
+      <section class="notes" aria-labelledby="notes-title">
+        <header class="notes__header">
+          <h2 id="notes-title">创作摘要</h2>
+          <pv-icon-button
+            size="sm"
+            variant="dark"
+            [icon]="addIcon"
+            label="添加空白便利贴"
+            (activated)="requestAddNote()"
+          />
+        </header>
+        <div
+          #noteBoundary
+          class="notes__grid"
+          aria-label="当前会话便利贴摘要"
+          (pointerdown)="clearNoteSelection($event)"
+        >
+          @for (note of session().notes; track note.id) {
+            <pv-sticky-note
+              [note]="note"
+              [sessionId]="session().id"
+              [boundaryElement]="noteBoundary"
+              [isSelected]="selectedNoteId() === note.id"
+              [editOnCreate]="autoEditNoteId() === note.id"
+              (edited)="noteEdited.emit($event)"
+              (moved)="noteMoved.emit($event)"
+              (raised)="noteRaised.emit($event)"
+              (selected)="selectNote($event)"
+              (deleted)="requestDeleteNote($event)"
+              (suggestionApplied)="noteSuggestionApplied.emit($event)"
+              (suggestionKept)="noteSuggestionKept.emit($event)"
+              (highlightFinished)="noteHighlightFinished.emit($event)"
+            />
+          }
+        </div>
+      </section>
+
+      <section class="proposals" aria-labelledby="proposals-title">
+        <h2 id="proposals-title">方案工作票</h2>
+        <div class="proposals__grid">
+          @for (proposal of session().proposals; track proposal.id) {
+            @let revision = activeRevision(proposal);
+            <article
+              class="proposal"
+              [class.proposal--selected]="session().selectedProposalId === proposal.id"
+              [class.proposal--final]="session().finalProposalId === proposal.id"
+              [attr.data-proposal-id]="proposal.id"
+            >
+              <header>
+                <h3>{{ proposal.title }}</h3>
+                <button
+                  type="button"
+                  [attr.aria-label]="'刷新' + proposal.title"
+                  (click)="proposalRefreshRequested.emit(proposal.id)"
+                >
+                  <ng-icon [svg]="refreshIcon" size="14" aria-hidden="true" />
+                  <span>刷新更新</span>
+                </button>
+              </header>
+
+              <div class="proposal__body">
+                <figure>
+                  <img [src]="revision.image" [alt]="revision.imageAlt" />
+                  <figcaption>参考图：{{ proposal.label === 'A' ? '苹果' : '纸模' }}</figcaption>
+                </figure>
+
+                <div class="proposal__metrics">
+                  <div class="proposal__metric proposal__score">
+                    <div class="proposal__metric-row">
+                      <ng-icon [svg]="feasibilityIcon" size="16" aria-hidden="true" />
+                      <span>可制作性</span>
+                      <strong>{{ revision.manufacturability }}%</strong>
+                    </div>
+                    <pv-progress-bar
+                      [value]="revision.manufacturability"
+                      [label]="proposal.title + '可制作性'"
+                      [showLabel]="false"
+                      [showValue]="false"
+                    />
+                  </div>
+                  <div class="proposal__metric">
+                    <div class="proposal__metric-row">
+                      <ng-icon [svg]="structureIcon" size="16" aria-hidden="true" />
+                      <span>建议结构</span>
+                      <strong>{{ revision.recommendedStructure }}</strong>
+                    </div>
+                    <small>{{ revision.structureDetail }}</small>
+                  </div>
+                  <div class="proposal__metric">
+                    <div class="proposal__metric-row">
+                      <ng-icon [svg]="warningIcon" size="16" aria-hidden="true" />
+                      <span>风险提示</span>
+                      <strong>{{ revision.riskLabel }}</strong>
+                    </div>
+                    <small>{{ revision.riskDetail }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                class="proposal__select"
+                type="button"
+                [attr.aria-pressed]="session().selectedProposalId === proposal.id"
+                (click)="openProposal(proposal.id, $event)"
+              >
+                @if (session().finalProposalId === proposal.id) {
+                  已确认方案 {{ proposal.label }}
+                } @else {
+                  选择方案 {{ proposal.label }}
+                }
+              </button>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</section>

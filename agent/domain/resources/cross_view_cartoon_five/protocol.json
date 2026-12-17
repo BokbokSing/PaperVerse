@@ -1,0 +1,85 @@
+{
+  "final_assembly": {
+    "back": "V3 bottom-left panel",
+    "front": "V3 top-left panel",
+    "front_right": "V3 bottom-right panel",
+    "left": "V4 targeted-left output",
+    "right": "V3 top-right panel"
+  },
+  "four_view_layout": {
+    "bottom_left": "back",
+    "bottom_right": "front_right",
+    "top_left": "front",
+    "top_right": "right"
+  },
+  "schema_version": "1.0",
+  "scope": {
+    "ends_at": "five reviewed polygon/cartoon abstraction PNG views",
+    "excluded_stages": [
+      "3D reconstruction",
+      "VSA",
+      "Layer-A",
+      "Layer-B",
+      "unfolding",
+      "tabs",
+      "packing"
+    ],
+    "starts_from": "five calibrated 3D-rendered PNG views"
+  },
+  "stages": [
+    {
+      "expected_output": "work/v1_four_view_board.png",
+      "id": "v1_baseline",
+      "ordered_inputs": [
+        {
+          "index": 1,
+          "path": "inputs/source_four_view_board.png",
+          "role": "3D-rendered identity/camera/silhouette board"
+        }
+      ],
+      "prompt": "prompts/prompt_v1.md"
+    },
+    {
+      "expected_output": "work/v3_four_view_board.png",
+      "id": "v3_targeted_simplification",
+      "ordered_inputs": [
+        {
+          "index": 1,
+          "path": "inputs/source_four_view_board.png",
+          "role": "immutable 3D-rendered identity/camera/silhouette reference"
+        },
+        {
+          "index": 2,
+          "path": "work/v1_four_view_board.png",
+          "role": "edit target produced by V1"
+        }
+      ],
+      "prompt": "prompts/prompt_v3.md"
+    },
+    {
+      "expected_output": "work/left.png",
+      "id": "v4_targeted_left",
+      "ordered_inputs": [
+        {
+          "index": 1,
+          "path": "inputs/rendered_3d_views/left.png",
+          "role": "immutable 3D-rendered left-view reference"
+        },
+        {
+          "index": 2,
+          "path": "work/v3_four_view_board.png",
+          "role": "accepted abstraction style and crease-density reference"
+        }
+      ],
+      "prompt": "prompts/prompt_v4_left.md"
+    }
+  ],
+  "views": [
+    "front",
+    "left",
+    "back",
+    "right",
+    "front_right"
+  ],
+  "why_two_generation_shapes": "The accepted V3 prompt was validated as a 2x2 board. Left is added with a separate targeted edit instead of introducing an untested five-panel layout that could increase duplicate or camera drift."
+}

@@ -1,0 +1,31 @@
+<aside
+  class="mascot"
+  aria-label="纸模小白提示"
+  [attr.data-motion]="motion()"
+  [attr.data-sleeping]="sleeping()"
+  [attr.data-hiding]="hiding()"
+>
+  <div class="mascot__bubble" aria-live="polite" aria-atomic="true">
+    <img src="/assets/images/shell/mascot-guide-bubble-bg.png" alt="" />
+    @for (copy of [bubbleMessage()]; track $index) {
+      <p [attr.data-message]="copy">{{ copy }}</p>
+    }
+  </div>
+  <button
+    class="mascot__character"
+    type="button"
+    [attr.aria-label]="ariaLabel()"
+    [attr.data-motion]="motion()"
+    [attr.data-frame]="frame()"
+    [attr.data-sleeping]="sleeping()"
+    [attr.data-hiding]="hiding()"
+    (click)="activate()"
+  >
+    <span
+      class="mascot__sprite"
+      aria-hidden="true"
+      [style.--frame-column]="frame()"
+      [style.--frame-row]="motionRow()"
+    ></span>
+  </button>
+</aside>

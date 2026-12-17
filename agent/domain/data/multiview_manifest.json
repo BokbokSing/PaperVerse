@@ -1,0 +1,371 @@
+{
+  "version": "v1",
+  "source_policy": "Curated same-instance front/side/back/view_3q multi-view seeds only. Unknown or unconfirmed usage rights are blocked by default. CO3D is supported as a local subset source and should be treated as research/non-commercial unless separately licensed.",
+  "standard_views": [
+    "front",
+    "side",
+    "back",
+    "view_3q"
+  ],
+  "output_root": "assets/multiview",
+  "objects": [
+    {
+      "object_id": "co3d_apple_540_79043_153212",
+      "category": "apple",
+      "source_type": "co3d_subset",
+      "license": "CC BY-NC 4.0",
+      "license_url": "https://github.com/facebookresearch/co3d/blob/main/LICENSE",
+      "source_page": "https://github.com/facebookresearch/co3d",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": true,
+      "product_usable": false,
+      "notes": "CO3D v2 single-sequence subset apple seed. Frames were selected from non-black visible frames in one sequence by camera yaw coverage; this is a research/dev multi-view seed, not a commercial product asset.",
+      "co3d": {
+        "root": "data/co3d_v2_single_sequence_subset",
+        "category": "apple",
+        "sequence": "540_79043_153212",
+        "views": {
+          "front": "images/frame000075.jpg",
+          "view_3q": "images/frame000031.jpg",
+          "side": "images/frame000175.jpg",
+          "back": "images/frame000114.jpg"
+        }
+      },
+      "masks": {
+        "front": "masks/frame000075.png",
+        "view_3q": "masks/frame000031.png",
+        "side": "masks/frame000175.png",
+        "back": "masks/frame000114.png"
+      },
+      "selection": {
+        "method": "camera_yaw_quantile_after_visible_frame_filter",
+        "sequence_yaw_span_degrees": 133.4,
+        "frames": {
+          "front": {
+            "frame": 75,
+            "yaw_degrees": 113.3
+          },
+          "view_3q": {
+            "frame": 31,
+            "yaw_degrees": 154.4
+          },
+          "side": {
+            "frame": 175,
+            "yaw_degrees": 202.5
+          },
+          "back": {
+            "frame": 114,
+            "yaw_degrees": 246.6
+          }
+        }
+      }
+    },
+    {
+      "object_id": "dev_synthetic_orange_round",
+      "category": "orange",
+      "source_type": "dev_synthetic",
+      "license": "project_dev_synthetic",
+      "license_url": "",
+      "source_page": "local synthetic dev seed",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": true,
+      "product_usable": false,
+      "notes": "Synthetic/dev-only multi-view seed; use only for algorithm transfer smoke tests, not product quality claims.",
+      "views": {
+        "front": "assets/multiview/dev_synthetic_orange_round/front.jpg",
+        "side": "assets/multiview/dev_synthetic_orange_round/side.jpg",
+        "back": "assets/multiview/dev_synthetic_orange_round/back.jpg",
+        "view_3q": "assets/multiview/dev_synthetic_orange_round/view_3q.jpg"
+      },
+      "masks": {
+        "front": "assets/multiview/dev_synthetic_orange_round/mask_front.png",
+        "side": "assets/multiview/dev_synthetic_orange_round/mask_side.png",
+        "back": "assets/multiview/dev_synthetic_orange_round/mask_back.png",
+        "view_3q": "assets/multiview/dev_synthetic_orange_round/mask_view_3q.png"
+      },
+      "selection": {
+        "method": "synthetic_orthographic_views",
+        "sequence_yaw_span_degrees": 176.0,
+        "frames": {
+          "front": {
+            "frame": 1,
+            "yaw_degrees": 0.0
+          },
+          "side": {
+            "frame": 2,
+            "yaw_degrees": 92.0
+          },
+          "back": {
+            "frame": 3,
+            "yaw_degrees": 176.0
+          },
+          "view_3q": {
+            "frame": 4,
+            "yaw_degrees": 45.0
+          }
+        }
+      }
+    },
+    {
+      "object_id": "dev_synthetic_pear_round",
+      "category": "pear",
+      "source_type": "dev_synthetic",
+      "license": "project_dev_synthetic",
+      "license_url": "",
+      "source_page": "local synthetic dev seed",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": true,
+      "product_usable": false,
+      "notes": "Synthetic/dev-only multi-view seed; use only for algorithm transfer smoke tests, not product quality claims.",
+      "views": {
+        "front": "assets/multiview/dev_synthetic_pear_round/front.jpg",
+        "side": "assets/multiview/dev_synthetic_pear_round/side.jpg",
+        "back": "assets/multiview/dev_synthetic_pear_round/back.jpg",
+        "view_3q": "assets/multiview/dev_synthetic_pear_round/view_3q.jpg"
+      },
+      "masks": {
+        "front": "assets/multiview/dev_synthetic_pear_round/mask_front.png",
+        "side": "assets/multiview/dev_synthetic_pear_round/mask_side.png",
+        "back": "assets/multiview/dev_synthetic_pear_round/mask_back.png",
+        "view_3q": "assets/multiview/dev_synthetic_pear_round/mask_view_3q.png"
+      },
+      "selection": {
+        "method": "synthetic_orthographic_views",
+        "sequence_yaw_span_degrees": 176.0,
+        "frames": {
+          "front": {
+            "frame": 1,
+            "yaw_degrees": 0.0
+          },
+          "side": {
+            "frame": 2,
+            "yaw_degrees": 92.0
+          },
+          "back": {
+            "frame": 3,
+            "yaw_degrees": 176.0
+          },
+          "view_3q": {
+            "frame": 4,
+            "yaw_degrees": 45.0
+          }
+        }
+      }
+    },
+    {
+      "object_id": "dev_synthetic_strawberry_teardrop",
+      "category": "strawberry",
+      "source_type": "dev_synthetic",
+      "license": "project_dev_synthetic",
+      "license_url": "",
+      "source_page": "local synthetic dev seed",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": true,
+      "product_usable": false,
+      "notes": "Synthetic/dev-only multi-view seed; use only for algorithm transfer smoke tests, not product quality claims.",
+      "views": {
+        "front": "assets/multiview/dev_synthetic_strawberry_teardrop/front.jpg",
+        "side": "assets/multiview/dev_synthetic_strawberry_teardrop/side.jpg",
+        "back": "assets/multiview/dev_synthetic_strawberry_teardrop/back.jpg",
+        "view_3q": "assets/multiview/dev_synthetic_strawberry_teardrop/view_3q.jpg"
+      },
+      "masks": {
+        "front": "assets/multiview/dev_synthetic_strawberry_teardrop/mask_front.png",
+        "side": "assets/multiview/dev_synthetic_strawberry_teardrop/mask_side.png",
+        "back": "assets/multiview/dev_synthetic_strawberry_teardrop/mask_back.png",
+        "view_3q": "assets/multiview/dev_synthetic_strawberry_teardrop/mask_view_3q.png"
+      },
+      "selection": {
+        "method": "synthetic_orthographic_views",
+        "sequence_yaw_span_degrees": 176.0,
+        "frames": {
+          "front": {
+            "frame": 1,
+            "yaw_degrees": 0.0
+          },
+          "side": {
+            "frame": 2,
+            "yaw_degrees": 92.0
+          },
+          "back": {
+            "frame": 3,
+            "yaw_degrees": 176.0
+          },
+          "view_3q": {
+            "frame": 4,
+            "yaw_degrees": 45.0
+          }
+        }
+      }
+    },
+    {
+      "object_id": "user_toy_pineapple_character",
+      "category": "toy_character",
+      "source_type": "user_provided_test_photos",
+      "license": "user_provided_for_local_testing",
+      "license_url": "",
+      "source_page": "",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": true,
+      "product_usable": false,
+      "notes": "User-provided three-view toy character test set. view_3q is copied from side for diagnostic compatibility with the current four-view baseline; do not claim product quality from this run.",
+      "views": {
+        "front": "assets/multiview/user_toy_pineapple_character/front.jpg",
+        "side": "assets/multiview/user_toy_pineapple_character/side.jpg",
+        "back": "assets/multiview/user_toy_pineapple_character/back.jpg",
+        "view_3q": "assets/multiview/user_toy_pineapple_character/view_3q.jpg"
+      },
+      "masks": {
+        "front": "assets/multiview/user_toy_pineapple_character/mask_front.png",
+        "side": "assets/multiview/user_toy_pineapple_character/mask_side.png",
+        "back": "assets/multiview/user_toy_pineapple_character/mask_back.png",
+        "view_3q": "assets/multiview/user_toy_pineapple_character/mask_view_3q.png"
+      },
+      "selection": {
+        "method": "user_three_view_with_side_duplicated_for_view_3q_diagnostic",
+        "sequence_yaw_span_degrees": 180.0,
+        "frames": {
+          "front": {
+            "frame": 1,
+            "yaw_degrees": 0.0
+          },
+          "side": {
+            "frame": 2,
+            "yaw_degrees": 90.0
+          },
+          "back": {
+            "frame": 3,
+            "yaw_degrees": 180.0
+          },
+          "view_3q": {
+            "frame": 2,
+            "yaw_degrees": 90.0
+          }
+        }
+      }
+    },
+    {
+      "object_id": "user_pet_dog",
+      "category": "animal_dog",
+      "source_type": "user_provided_test_photos",
+      "license": "user_provided_for_local_testing",
+      "license_url": "",
+      "source_page": "",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": true,
+      "product_usable": false,
+      "notes": "User-provided three-view dog test set. view_3q is copied from side for diagnostic compatibility with the current four-view baseline; animal output must fail product gate until part segmentation evidence exists.",
+      "views": {
+        "front": "assets/multiview/user_pet_dog/front.jpg",
+        "side": "assets/multiview/user_pet_dog/side.jpg",
+        "back": "assets/multiview/user_pet_dog/back.jpg",
+        "view_3q": "assets/multiview/user_pet_dog/view_3q.jpg"
+      },
+      "masks": {
+        "front": "assets/multiview/user_pet_dog/mask_front.png",
+        "side": "assets/multiview/user_pet_dog/mask_side.png",
+        "back": "assets/multiview/user_pet_dog/mask_back.png",
+        "view_3q": "assets/multiview/user_pet_dog/mask_view_3q.png"
+      },
+      "selection": {
+        "method": "user_three_view_with_side_duplicated_for_view_3q_diagnostic",
+        "sequence_yaw_span_degrees": 180.0,
+        "frames": {
+          "front": {
+            "frame": 1,
+            "yaw_degrees": 0.0
+          },
+          "side": {
+            "frame": 2,
+            "yaw_degrees": 90.0
+          },
+          "back": {
+            "frame": 3,
+            "yaw_degrees": 180.0
+          },
+          "view_3q": {
+            "frame": 2,
+            "yaw_degrees": 90.0
+          }
+        }
+      }
+    }
+  ],
+  "source_templates": {
+    "co3d_subset": {
+      "object_id": "co3d_category_sequence_001",
+      "category": "example_category",
+      "source_type": "co3d_subset",
+      "license": "CC BY-NC 4.0",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": true,
+      "product_usable": false,
+      "co3d": {
+        "root": "external/co3d_subset",
+        "category": "example_category",
+        "sequence": "example_sequence",
+        "views": {
+          "front": "images/frame000001.jpg",
+          "side": "images/frame000020.jpg",
+          "back": "images/frame000040.jpg",
+          "view_3q": "images/frame000010.jpg"
+        }
+      }
+    },
+    "authorized_url": {
+      "object_id": "authorized_product_001",
+      "category": "box",
+      "source_type": "authorized_url",
+      "license": "licensed_for_project",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": false,
+      "product_usable": true,
+      "views": {
+        "front": {
+          "url": "https://example.com/front.jpg",
+          "source_page": "https://example.com/product",
+          "license": "licensed_for_project"
+        },
+        "side": {
+          "url": "https://example.com/side.jpg",
+          "source_page": "https://example.com/product",
+          "license": "licensed_for_project"
+        },
+        "back": {
+          "url": "https://example.com/back.jpg",
+          "source_page": "https://example.com/product",
+          "license": "licensed_for_project"
+        },
+        "view_3q": {
+          "url": "https://example.com/three-quarter.jpg",
+          "source_page": "https://example.com/product",
+          "license": "licensed_for_project"
+        }
+      }
+    },
+    "user_url": {
+      "object_id": "user_object_001",
+      "category": "user_object",
+      "source_type": "user_url",
+      "license": "user_provided_authorized",
+      "usage_rights_confirmed": true,
+      "same_instance": true,
+      "camera_known": false,
+      "product_usable": true,
+      "views": {
+        "front": "https://example.com/user-front.jpg",
+        "side": "https://example.com/user-side.jpg",
+        "back": "https://example.com/user-back.jpg",
+        "view_3q": "https://example.com/user-3q.jpg"
+      }
+    }
+  }
+}

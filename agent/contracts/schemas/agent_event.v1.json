@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/agent_event.v1.json",
+  "title": "AgentEvent V1",
+  "type": "object",
+  "required": ["schema_version", "event_id", "run_id", "sequence", "event_type", "agent_role", "stage", "attempt", "created_at", "payload"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "event_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "sequence": {"type": "integer", "minimum": 1},
+    "event_type": {"type": "string"},
+    "agent_role": {"type": "string"},
+    "stage": {"type": "string"},
+    "attempt": {"type": "integer", "minimum": 1},
+    "created_at": {"type": "string"},
+    "payload": {"type": "object"}
+  },
+  "additionalProperties": false
+}

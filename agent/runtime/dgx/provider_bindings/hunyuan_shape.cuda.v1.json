@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "hunyuan_shape",
+  "tools": [
+    {
+      "name": "shape.hunyuan3d_2mv",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_HUNYUAN_SHAPE_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_hunyuan3d_2mv_shape.py",
+      "required_paths": ["vendor/hunyuan3d_models/Hunyuan3D-2mv"],
+      "required_python_modules": ["hy3dgen.shapegen"],
+      "path_fields": ["inputs.manifest"],
+      "argv": ["--object-id", "${inputs.object_id}", "--manifest", "${inputs.manifest}", "--output-root", "${job.output_dir}", "--device", "cuda", "--steps", "${parameters.steps|5}", "--octree-resolution", "${parameters.octree_resolution|256}", "--seed", "${parameters.seed|42}"]
+    }
+  ]
+}

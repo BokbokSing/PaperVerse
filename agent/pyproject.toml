@@ -1,0 +1,20 @@
+[project]
+name = "lowpoly-agent-workbench"
+version = "0.1.0"
+description = "Portable Agent product BFF and multimodal papercraft workbench"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+lowpoly-agent-workbench = "lowpoly_agent.server:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

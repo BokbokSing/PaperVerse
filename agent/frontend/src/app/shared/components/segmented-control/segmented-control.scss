@@ -1,0 +1,76 @@
+@use '../../../../styles/mixins' as mixins;
+
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.segmented-control {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--pv-color-border);
+  border-radius: var(--pv-radius-md);
+  background: var(--pv-color-surface-muted);
+}
+
+.segmented-control--sm {
+  min-height: var(--pv-control-height-sm);
+}
+
+.segmented-control--md {
+  min-height: var(--pv-control-height-md);
+}
+
+.segmented-control__option {
+  min-width: 0;
+  padding: 0 var(--pv-space-4);
+  border: 1px solid transparent;
+  border-radius: calc(var(--pv-radius-md) - 3px);
+  background: transparent;
+  color: var(--pv-color-text-muted);
+  font-size: var(--pv-font-size-sm);
+  font-weight: var(--pv-font-weight-semibold);
+  line-height: 1;
+  transition:
+    background-color var(--pv-motion-fast) var(--pv-ease-standard),
+    border-color var(--pv-motion-fast) var(--pv-ease-standard),
+    box-shadow var(--pv-motion-fast) var(--pv-ease-standard),
+    color var(--pv-motion-fast) var(--pv-ease-standard);
+}
+
+.segmented-control__option span {
+  @include mixins.truncate;
+
+  display: block;
+}
+
+.segmented-control__option:hover:not(:disabled):not(.segmented-control__option--selected) {
+  color: var(--pv-color-brand-800);
+}
+
+.segmented-control__option--selected {
+  border-color: var(--pv-color-border);
+  background: var(--pv-color-surface);
+  box-shadow: var(--pv-shadow-control);
+  color: var(--pv-color-accent-700);
+}
+
+.segmented-control--brand .segmented-control__option--selected {
+  border-color: var(--pv-color-brand-800);
+  background: var(--pv-color-brand-800);
+  color: var(--pv-color-text-on-dark);
+}
+
+.segmented-control__option:focus-visible {
+  @include mixins.focus-ring;
+
+  position: relative;
+  z-index: var(--pv-z-control-raised);
+}
+
+.segmented-control__option:disabled {
+  opacity: 0.45;
+}

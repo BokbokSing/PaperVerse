@@ -1,0 +1,19 @@
+:host {
+  position: fixed;
+  z-index: var(--pv-z-tooltip);
+  top: 18px;
+  left: 50%;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.reference-image-picker__error {
+  max-width: 430px;
+  padding: 9px 13px;
+  border: 1px solid var(--pv-color-status-error-border);
+  border-radius: var(--pv-radius-xs);
+  background: var(--pv-color-status-error-surface);
+  box-shadow: var(--pv-shadow-control);
+  color: var(--pv-color-danger);
+  font-size: var(--pv-font-size-sm);
+}

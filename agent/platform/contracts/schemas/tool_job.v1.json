@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/schemas/tool_job.v1.json",
+  "title": "ToolJob V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "job_id", "tool", "tool_version", "profile", "status", "created_at", "updated_at", "progress", "diagnostics", "provenance", "artifacts"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "job_id": {"type": "string"},
+    "tool": {"type": "string"},
+    "tool_version": {"type": "string"},
+    "profile": {"enum": ["mac_local", "dgx_cuda"]},
+    "status": {"enum": ["queued", "running", "succeeded", "failed", "cancelled", "timed_out"]},
+    "idempotency_key": {"type": "string"},
+    "dag_id": {"type": "string"},
+    "dag_node_id": {"type": "string"},
+    "provider_id": {"type": "string"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "started_at": {"type": ["string", "null"], "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": ["string", "null"], "format": "date-time"},
+    "progress": {"type": "number", "minimum": 0, "maximum": 1},
+    "progress_detail": {"type": "object"},
+    "diagnostics": {"type": "array", "items": {"type": "object"}},
+    "provenance": {"type": "object"},
+    "artifacts": {"type": "array", "items": {"$ref": "artifact_ref.v1.json"}},
+    "error": {"type": ["object", "null"]},
+    "remote_job_id": {"type": ["string", "null"]}
+  }
+}

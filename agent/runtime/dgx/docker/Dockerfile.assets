@@ -1,0 +1,10 @@
+FROM python:3.11-slim
+
+RUN sed -i 's|http://deb.debian.org/debian|https://mirrors.aliyun.com/debian|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=3 update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ modelscope
+
+WORKDIR /workspace/low-poly
+ENTRYPOINT ["sh", "/workspace/low-poly/agent/runtime/dgx/docker/prepare_vendor_sources.sh"]

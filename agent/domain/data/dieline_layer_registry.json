@@ -1,0 +1,136 @@
+{
+  "version": "v1",
+  "layers": [
+    {
+      "id": "outer_cut",
+      "operation": "cut",
+      "manual_style": {"stroke": "#172026", "dasharray": "", "width_mm": 0.35},
+      "laser_style": {"layer": "CUT", "color": "black"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "inner_cut",
+      "operation": "cut",
+      "manual_style": {"stroke": "#172026", "dasharray": "3 1", "width_mm": 0.3},
+      "laser_style": {"layer": "INNER_CUT", "color": "black"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "mountain_fold",
+      "operation": "fold",
+      "fold_assignment": "mountain",
+      "manual_style": {"stroke": "#d12b3f", "dasharray": "4 2 1 2", "width_mm": 0.25},
+      "laser_style": {"layer": "SCORE", "color": "red"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "valley_fold",
+      "operation": "fold",
+      "fold_assignment": "valley",
+      "manual_style": {"stroke": "#2166c2", "dasharray": "2 2", "width_mm": 0.25},
+      "laser_style": {"layer": "SCORE", "color": "blue"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "score",
+      "operation": "score",
+      "manual_style": {"stroke": "#7a5c00", "dasharray": "1 1", "width_mm": 0.2},
+      "laser_style": {"layer": "ENGRAVE", "color": "green"},
+      "printed_by_default": true,
+      "semantic_required": false
+    },
+    {
+      "id": "glue_tab_outline",
+      "operation": "cut",
+      "manual_style": {"stroke": "#7d8990", "dasharray": "", "width_mm": 0.25},
+      "laser_style": {"layer": "CUT", "color": "black"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "glue_area",
+      "operation": "construction",
+      "manual_style": {"stroke": "#0f766e", "dasharray": "1 2", "width_mm": 0.2},
+      "laser_style": {"layer": "ENGRAVE", "color": "green"},
+      "printed_by_default": true,
+      "semantic_required": false
+    },
+    {
+      "id": "slot_cut",
+      "operation": "cut",
+      "manual_style": {"stroke": "#111827", "dasharray": "", "width_mm": 0.3},
+      "laser_style": {"layer": "INNER_CUT", "color": "black"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "hinge_fold",
+      "operation": "fold",
+      "fold_assignment": "valley",
+      "manual_style": {"stroke": "#2166c2", "dasharray": "6 2", "width_mm": 0.28},
+      "laser_style": {"layer": "SCORE", "color": "blue"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "wrap_seam",
+      "operation": "fold",
+      "manual_style": {"stroke": "#0f766e", "dasharray": "3 2", "width_mm": 0.25},
+      "laser_style": {"layer": "SCORE", "color": "green"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "cap_tab_ring",
+      "operation": "fold",
+      "manual_style": {"stroke": "#6d28d9", "dasharray": "2 1", "width_mm": 0.25},
+      "laser_style": {"layer": "SCORE", "color": "purple"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "texture_print",
+      "operation": "print",
+      "manual_style": {"stroke": "#f97316", "dasharray": "", "width_mm": 0.12},
+      "laser_style": {"layer": "PRINT_ONLY", "color": "orange"},
+      "printed_by_default": true,
+      "semantic_required": false
+    },
+    {
+      "id": "label",
+      "operation": "print",
+      "manual_style": {"stroke": "#111111", "dasharray": "", "width_mm": 0.1},
+      "laser_style": {"layer": "LABEL", "color": "gray"},
+      "printed_by_default": true,
+      "semantic_required": true
+    },
+    {
+      "id": "construction",
+      "operation": "construction",
+      "manual_style": {"stroke": "#94a3b8", "dasharray": "1 2", "width_mm": 0.15},
+      "laser_style": {"layer": "IGNORE", "color": "cyan"},
+      "printed_by_default": false,
+      "semantic_required": false
+    },
+    {
+      "id": "registration",
+      "operation": "print",
+      "manual_style": {"stroke": "#000000", "dasharray": "", "width_mm": 0.2},
+      "laser_style": {"layer": "REGISTRATION", "color": "black"},
+      "printed_by_default": true,
+      "semantic_required": false
+    },
+    {
+      "id": "warning",
+      "operation": "print",
+      "manual_style": {"stroke": "#b91c1c", "dasharray": "", "width_mm": 0.2},
+      "laser_style": {"layer": "LABEL", "color": "red"},
+      "printed_by_default": true,
+      "semantic_required": false
+    }
+  ]
+}

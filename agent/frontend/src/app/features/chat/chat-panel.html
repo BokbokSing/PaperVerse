@@ -1,0 +1,97 @@
+<section class="chat" aria-labelledby="chat-title">
+  <header class="chat__header">
+    <ng-icon [svg]="sparklesIcon" size="20" aria-hidden="true" />
+    <h2 id="chat-title">AI 创作助手</h2>
+  </header>
+
+  <div
+    #conversation
+    class="chat__conversation"
+    role="log"
+    aria-live="polite"
+    [attr.aria-busy]="busy()"
+  >
+    @if (mode() === 'empty') {
+      <article class="chat__message chat__message--assistant">
+        你好！我是你的纸模创作助手 欢迎来到 Paperverse！我可以帮你：
+      </article>
+      <article class="chat__message chat__message--assistant chat__message--list">
+        分析参考图，生成展开图<br />
+        规划制作步骤和材料清单<br />
+        推荐适合你水平的项目<br />
+        优化结构，让纸模更易制作
+      </article>
+    } @else {
+      @for (message of messages(); track message.id) {
+        <article
+          class="chat__message"
+          [class.chat__message--assistant]="message.role !== 'user'"
+          [class.chat__message--user]="message.role === 'user'"
+          [class.chat__message--thinking]="message.status === 'thinking'"
+          [class.chat__message--streaming]="message.status === 'streaming'"
+          [class.chat__message--error]="message.status === 'error'"
+          [attr.data-message-status]="message.status"
+        >
+          @if (message.status === 'thinking') {
+            <ng-icon class="chat__loader" [svg]="loaderIcon" size="15" aria-hidden="true" />
+          }
+          {{ message.content }}
+          @if (message.status === 'streaming') {
+            <span class="chat__cursor" aria-hidden="true"></span>
+          }
+          @if (message.role === 'user' && message.durationLabel) {
+            <small>{{ message.durationLabel }}</small>
+          }
+        </article>
+      }
+    }
+
+    @if (suggestedPrompts().length > 0) {
+      <div class="chat__suggestions" aria-label="建议提示词">
+        <p>你可以试着说：</p>
+        <div>
+          @for (prompt of suggestedPrompts(); track $index) {
+            <button type="button" [disabled]="busy()" (click)="selectPrompt(prompt)">
+              {{ prompt }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="chat__composer">
+    <textarea
+      #composer
+      rows="2"
+      aria-label="给 AI 创作助手发送消息"
+      placeholder="请输入内容..."
+      [value]="draft()"
+      (input)="updateDraft($event)"
+      (keydown)="handleKeydown($event)"
+    ></textarea>
+    <div class="chat__composer-tools">
+      <button
+        #imageButton
+        type="button"
+        aria-label="添加参考图片"
+        [disabled]="busy()"
+        (click)="imageRequested.emit(imageButton)"
+      >
+        <ng-icon [svg]="imageIcon" size="21" aria-hidden="true" />
+      </button>
+      <button type="button" aria-label="语音输入" (click)="voiceRequested.emit()">
+        <ng-icon [svg]="micIcon" size="21" aria-hidden="true" />
+      </button>
+      <button
+        class="chat__send"
+        type="button"
+        aria-label="发送消息"
+        [disabled]="!canSubmit()"
+        (click)="submit()"
+      >
+        <ng-icon [svg]="sendIcon" size="19" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</section>

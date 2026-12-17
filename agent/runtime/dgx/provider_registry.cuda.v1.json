@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "providers": [
+    {
+      "provider_id": "hunyuan_shape",
+      "base_url_env": "LOWPOLY_PROVIDER_HUNYUAN_SHAPE_URL",
+      "base_url_default": "http://127.0.0.1:8801",
+      "token_env": "LOWPOLY_PROVIDER_HUNYUAN_SHAPE_TOKEN",
+      "required": true,
+      "tools": [{"name": "shape.hunyuan3d_2mv", "version": "1.0.0"}]
+    },
+    {
+      "provider_id": "p3sam",
+      "base_url_env": "LOWPOLY_PROVIDER_P3SAM_URL",
+      "base_url_default": "http://127.0.0.1:8802",
+      "token_env": "LOWPOLY_PROVIDER_P3SAM_TOKEN",
+      "required": true,
+      "tools": [{"name": "segment.p3sam", "version": "1.0.0"}]
+    },
+    {
+      "provider_id": "hunyuan_paint",
+      "base_url_env": "LOWPOLY_PROVIDER_HUNYUAN_PAINT_URL",
+      "base_url_default": "http://127.0.0.1:8803",
+      "token_env": "LOWPOLY_PROVIDER_HUNYUAN_PAINT_TOKEN",
+      "required": true,
+      "tools": [{"name": "texture.hunyuan3d_paint", "version": "1.0.0"}]
+    },
+    {
+      "provider_id": "partfield",
+      "base_url_env": "LOWPOLY_PROVIDER_PARTFIELD_URL",
+      "base_url_default": "http://127.0.0.1:8805",
+      "token_env": "LOWPOLY_PROVIDER_PARTFIELD_TOKEN",
+      "required": false,
+      "tools": [
+        {"name": "segment.partfield", "version": "1.0.0"},
+        {"name": "abstract.partfield_mc", "version": "1.0.0"}
+      ]
+    },
+    {
+      "provider_id": "crossview_cartoon",
+      "base_url_env": "LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_URL",
+      "base_url_default": "http://127.0.0.1:8806",
+      "token_env": "LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_TOKEN",
+      "required": false,
+      "tools": [{"name": "image.cross_view_cartoon_five", "version": "1.0.0"}]
+    },
+    {
+      "provider_id": "house_v22",
+      "base_url_env": "LOWPOLY_PROVIDER_HOUSE_V22_URL",
+      "base_url_default": "http://127.0.0.1:8807",
+      "token_env": "LOWPOLY_PROVIDER_HOUSE_V22_TOKEN",
+      "required": false,
+      "tools": [
+        {"name": "architecture.house_analyze", "version": "1.0.0"},
+        {"name": "papercraft.house_compile", "version": "1.0.0"},
+        {"name": "quality.house_review", "version": "1.0.0"}
+      ]
+    }
+  ]
+}

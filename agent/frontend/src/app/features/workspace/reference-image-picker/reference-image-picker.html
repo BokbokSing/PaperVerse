@@ -1,0 +1,24 @@
+<input
+  #fileInput
+  class="pv-sr-only"
+  type="file"
+  aria-label="选择参考图片"
+  accept="image/png,image/jpeg,image/webp,image/gif"
+  (change)="handleFileSelection($event)"
+/>
+
+@if (error(); as message) {
+  <p class="reference-image-picker__error" role="alert">{{ message }}</p>
+}
+
+<ng-template #previewTemplate>
+  @if (preview(); as image) {
+    <pv-local-image-preview
+      [src]="image.url"
+      [fileName]="image.fileName"
+      [fileSize]="image.fileSize"
+      (cancelled)="closePreview()"
+      (confirmed)="confirmPreview()"
+    />
+  }
+</ng-template>

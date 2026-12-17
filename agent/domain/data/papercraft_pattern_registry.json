@@ -1,0 +1,150 @@
+{
+  "version": "v1",
+  "patterns": [
+    {
+      "id": "lidded_box",
+      "display_name": "Lidded box",
+      "family": "box_closure",
+      "source_categories": ["gift_box", "box", "packaging"],
+      "developability_class": "exact_developable",
+      "primary_primitives": ["box"],
+      "default_fabrication_profile": "manual_print",
+      "parameters": {
+        "width_mm": 80,
+        "depth_mm": 60,
+        "height_mm": 40,
+        "lid_height_mm": 18,
+        "tab_width_mm": 6
+      },
+      "parts": [
+        {"id": "tray", "role": "body", "layer_policy": "outer_cut"},
+        {"id": "lid", "role": "hinged_lid", "layer_policy": "outer_cut"},
+        {"id": "side_tabs", "role": "glue_tabs", "layer_policy": "glue_tab_outline"}
+      ],
+      "connectors": [
+        {"id": "tray_side_glue", "family": "side_glue_strip", "from_part": "tray", "to_part": "tray"},
+        {"id": "lid_hinge", "family": "hinge_fold", "from_part": "lid", "to_part": "tray"},
+        {"id": "lid_tuck", "family": "tuck_lid", "from_part": "lid", "to_part": "tray"}
+      ],
+      "texture_policy": ["printed_texture", "flat_applique"],
+      "manual_template": ["cut_all_parts", "score_folds", "glue_tray", "fold_lid", "tuck_close"],
+      "quality_gates": ["unique_side_labels", "hinge_defined", "closure_sequence_valid", "tab_width_cuttable"]
+    },
+    {
+      "id": "radial_gem_fan",
+      "display_name": "Radial gem fan",
+      "family": "polyhedral_panel",
+      "source_categories": ["gem", "diamond", "low_poly_object"],
+      "developability_class": "piecewise_developable",
+      "primary_primitives": ["cone", "prism"],
+      "default_fabrication_profile": "manual_print",
+      "parameters": {
+        "facet_count": 8,
+        "radius_mm": 46,
+        "height_mm": 55,
+        "cap_sides": 8,
+        "tab_width_mm": 5
+      },
+      "parts": [
+        {"id": "facet_fan", "role": "radial_facets", "layer_policy": "outer_cut"},
+        {"id": "top_cap", "role": "cap", "layer_policy": "outer_cut"},
+        {"id": "facet_tabs", "role": "glue_tabs", "layer_policy": "glue_tab_outline"}
+      ],
+      "connectors": [
+        {"id": "fan_close", "family": "wrap_seam", "from_part": "facet_fan", "to_part": "facet_fan"},
+        {"id": "cap_join", "family": "cap_tab_ring", "from_part": "top_cap", "to_part": "facet_fan"}
+      ],
+      "texture_policy": ["faceted_shading", "printed_texture"],
+      "manual_template": ["cut_all_parts", "pre_fold_facets", "close_radial_fan", "attach_cap"],
+      "quality_gates": ["facet_count_valid", "cap_edge_match", "front_facet_protected"]
+    },
+    {
+      "id": "gore_ball_with_caps",
+      "display_name": "Gore ball with caps",
+      "family": "spherical_panel",
+      "source_categories": ["volleyball", "ball", "sports_ball"],
+      "developability_class": "bounded_distortion",
+      "primary_primitives": ["oval_polyhedron"],
+      "default_fabrication_profile": "print_then_cut",
+      "parameters": {
+        "gore_count": 6,
+        "diameter_mm": 100,
+        "cap_radius_mm": 22,
+        "tab_width_mm": 5
+      },
+      "parts": [
+        {"id": "gore_panels", "role": "body_gores", "layer_policy": "outer_cut"},
+        {"id": "top_cap", "role": "cap", "layer_policy": "outer_cut"},
+        {"id": "bottom_cap", "role": "cap", "layer_policy": "outer_cut"}
+      ],
+      "connectors": [
+        {"id": "gore_wrap", "family": "wrap_seam", "from_part": "gore_panels", "to_part": "gore_panels"},
+        {"id": "top_cap_ring", "family": "cap_tab_ring", "from_part": "top_cap", "to_part": "gore_panels"},
+        {"id": "bottom_cap_ring", "family": "cap_tab_ring", "from_part": "bottom_cap", "to_part": "gore_panels"}
+      ],
+      "texture_policy": ["cross_panel_texture", "printed_texture"],
+      "manual_template": ["cut_all_parts", "pre_curve_gores", "glue_gores", "attach_bottom_cap", "attach_top_cap"],
+      "quality_gates": ["cap_circumference_match", "texture_alignment", "final_closure_access"]
+    },
+    {
+      "id": "gore_ellipsoid",
+      "display_name": "Gore ellipsoid",
+      "family": "spherical_panel",
+      "source_categories": ["apple", "orange", "pear", "egg"],
+      "developability_class": "bounded_distortion",
+      "primary_primitives": ["oval_polyhedron", "leaf_plate", "prism"],
+      "default_fabrication_profile": "manual_print",
+      "parameters": {
+        "gore_count": 8,
+        "height_mm": 90,
+        "equator_radius_mm": 42,
+        "top_cap_radius_mm": 7,
+        "bottom_cap_radius_mm": 6,
+        "tab_width_mm": 5
+      },
+      "parts": [
+        {"id": "body_gores", "role": "body", "layer_policy": "outer_cut"},
+        {"id": "top_dimple", "role": "score_detail", "layer_policy": "score"},
+        {"id": "stem", "role": "insert", "layer_policy": "outer_cut"},
+        {"id": "leaf", "role": "flat_detail", "layer_policy": "outer_cut"}
+      ],
+      "connectors": [
+        {"id": "body_wrap", "family": "wrap_seam", "from_part": "body_gores", "to_part": "body_gores"},
+        {"id": "stem_slot", "family": "slot_insert", "from_part": "stem", "to_part": "body_gores"},
+        {"id": "leaf_layer", "family": "layer_stack", "from_part": "leaf", "to_part": "stem"}
+      ],
+      "texture_policy": ["printed_texture", "score_only", "flat_applique"],
+      "manual_template": ["cut_all_parts", "pre_curve_gores", "glue_body", "insert_stem", "attach_leaf"],
+      "quality_gates": ["gore_count_valid", "hidden_seam_back", "stem_anchor_defined", "dimple_policy_present"]
+    },
+    {
+      "id": "teardrop_panel_shell",
+      "display_name": "Teardrop panel shell",
+      "family": "organic_panel",
+      "source_categories": ["strawberry", "water_drop", "flower_bud"],
+      "developability_class": "bounded_distortion",
+      "primary_primitives": ["cone", "truncated_cone", "leaf_plate"],
+      "default_fabrication_profile": "print_then_cut",
+      "parameters": {
+        "panel_count": 8,
+        "height_mm": 86,
+        "shoulder_radius_mm": 36,
+        "tip_radius_mm": 3,
+        "top_radius_mm": 18,
+        "tab_width_mm": 5
+      },
+      "parts": [
+        {"id": "body_panels", "role": "body", "layer_policy": "outer_cut"},
+        {"id": "leaf_crown", "role": "crown", "layer_policy": "outer_cut"},
+        {"id": "seed_marks", "role": "texture", "layer_policy": "texture_print"}
+      ],
+      "connectors": [
+        {"id": "body_wrap", "family": "wrap_seam", "from_part": "body_panels", "to_part": "body_panels"},
+        {"id": "crown_ring", "family": "cap_tab_ring", "from_part": "leaf_crown", "to_part": "body_panels"}
+      ],
+      "texture_policy": ["printed_texture", "score_only", "flat_applique"],
+      "manual_template": ["cut_all_parts", "pre_fold_panels", "glue_body", "attach_leaf_crown", "finish_top_closure"],
+      "quality_gates": ["panel_count_valid", "crown_connector_present", "seed_texture_present", "tip_cuttable"]
+    }
+  ]
+}

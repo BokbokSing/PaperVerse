@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title desc">
+  <title id="title">纸模作品暂无封面</title>
+  <desc id="desc">带折线和剪裁线的纸模占位卡片</desc>
+  <rect width="640" height="480" rx="36" fill="#f4ead7"/>
+  <path d="M172 315 267 153l105 54 95 150-192 42Z" fill="#fffaf0" stroke="#315e58" stroke-width="12" stroke-linejoin="round"/>
+  <path d="m267 153 8 246m97-192-97 192m-103-84 103 84" fill="none" stroke="#e07b62" stroke-width="8" stroke-dasharray="16 12"/>
+  <circle cx="522" cy="92" r="34" fill="#f2b84b"/>
+  <text x="320" y="448" text-anchor="middle" fill="#315e58" font-family="sans-serif" font-size="28">最终产物 · 暂无封面</text>
+</svg>

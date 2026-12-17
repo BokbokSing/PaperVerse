@@ -1,0 +1,30 @@
+<article class="image-preview">
+  <header class="image-preview__header">
+    <div>
+      <p>本地参考图片</p>
+      <h2>确认图片预览</h2>
+    </div>
+    <pv-icon-button
+      [icon]="closeIcon"
+      label="关闭参考图片预览"
+      tooltip=""
+      (activated)="cancelled.emit()"
+    />
+  </header>
+
+  <figure class="image-preview__figure">
+    <img [src]="src()" [alt]="fileName()" />
+    <figcaption>
+      <strong>{{ fileName() }}</strong>
+      <span>{{ formattedFileSize() }}</span>
+    </figcaption>
+  </figure>
+
+  <div class="image-preview__actions">
+    <button type="button" class="image-preview__secondary" (click)="cancelled.emit()">取消</button>
+    <button type="button" class="image-preview__primary" (click)="confirmed.emit()">
+      <ng-icon [svg]="checkIcon" size="18" aria-hidden="true" />
+      使用这张图片
+    </button>
+  </div>
+</article>

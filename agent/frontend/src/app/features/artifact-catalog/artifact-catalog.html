@@ -1,0 +1,48 @@
+<article class="artifact-catalog">
+  <header class="artifact-catalog__header">
+    <div><p>RUN ARTIFACTS · 全流程证据</p><h1>全部产物</h1><span>{{ projectTitle() }} · {{ runId() }}</span></div>
+    <button type="button" aria-label="关闭全部产物" (click)="closeRequested.emit()"><ng-icon [svg]="closeIcon" size="20" /></button>
+  </header>
+
+  @if (loading()) {
+    <div class="artifact-catalog__state" role="status"><i></i><strong>正在整理全部产物…</strong><span>正在读取模型、纹理、图纸、报告和运行证据。</span></div>
+  } @else if (error()) {
+    <div class="artifact-catalog__state artifact-catalog__state--error" role="alert"><strong>全部产物加载失败</strong><span>{{ error() }}</span><button type="button" (click)="retry()"><ng-icon [svg]="refreshIcon" size="16" />重试</button></div>
+  } @else {
+    <section class="artifact-catalog__toolbar" aria-label="筛选全部产物">
+      <label><span>搜索</span><input type="search" placeholder="文件名、类型或角色" [value]="query()" (input)="setQuery($event)" /></label>
+      <label><span>类型</span><select [value]="category()" (change)="setCategory($event)">@for (item of categories(); track item.value) {<option [value]="item.value">{{ item.label }}（{{ item.count }}）</option>}</select></label>
+      <label><span>阶段</span><select [value]="stage()" (change)="setStage($event)"><option value="all">全部阶段</option>@for (item of stages(); track item) {<option [value]="item">{{ stageLabel(item) }}</option>}</select></label>
+      <p><strong>{{ filteredAssets().length }}</strong> / {{ assets().length }} 个可追踪文件</p>
+    </section>
+
+    <div class="artifact-catalog__body">
+      <nav class="artifact-catalog__list" aria-label="全部产物列表">
+        @for (asset of filteredAssets(); track asset.asset_id) {
+          <button type="button" [class.is-selected]="selectedId() === asset.asset_id" (click)="select(asset)">
+            <span class="artifact-catalog__kind">{{ categoryLabel(asset.category) }}</span>
+            <strong>{{ asset.label }}</strong>
+            <small>{{ stageLabel(asset.stage) }} · {{ fileSize(asset.size_bytes) }}</small>
+            @if (asset.preferred) { <em>默认交付</em> }
+          </button>
+        } @empty { <p class="artifact-catalog__empty">没有符合当前筛选条件的产物。</p> }
+      </nav>
+
+      <section class="artifact-catalog__preview" aria-label="产物预览">
+        @if (selected(); as asset) {
+          <header><div><span>{{ categoryLabel(asset.category) }} · {{ stageLabel(asset.stage) }}</span><h2>{{ asset.label }}</h2></div><div>@if (asset.view_url) {<a [href]="asset.view_url" target="_blank" rel="noopener"><ng-icon [svg]="externalIcon" size="16" />打开</a>}@if (asset.download_url) {<a [href]="asset.download_url" download><ng-icon [svg]="downloadIcon" size="16" />下载</a>}</div></header>
+          <div class="artifact-catalog__canvas">
+            @if (isModel(asset) && asset.view_url) { <pv-glb-preview [modelUrl]="asset.view_url" /> }
+            @else if (isImage(asset) && asset.view_url) { <img [src]="asset.view_url" [alt]="asset.label" /> }
+            @else if (isVideo(asset) && asset.view_url) { <video [src]="asset.view_url" controls></video> }
+            @else if (isAudio(asset) && asset.view_url) { <audio [src]="asset.view_url" controls></audio> }
+            @else if (isPdf(asset) && selectedSafeUrl()) { <iframe [src]="selectedSafeUrl()" title="PDF 产物预览"></iframe> }
+            @else if (isText(asset)) { <pre>{{ textPreviewLoading() ? '正在读取文本…' : textPreview() }}</pre> }
+            @else { <div class="artifact-catalog__no-preview"><ng-icon [svg]="reportIcon" size="34" /><strong>此格式不支持页面内预览</strong><span>文件已完整保留，可使用“打开”或“下载”查看。</span></div> }
+          </div>
+          <dl><div><dt>ArtifactRef</dt><dd>{{ asset.asset_id }}</dd></div><div><dt>媒体类型</dt><dd>{{ asset.media_type }}</dd></div><div><dt>产物角色</dt><dd>{{ asset.artifact_role || '通用证据' }}</dd></div><div><dt>文件大小</dt><dd>{{ fileSize(asset.size_bytes) }}</dd></div></dl>
+        } @else { <div class="artifact-catalog__no-preview"><strong>请选择一个产物</strong></div> }
+      </section>
+    </div>
+  }
+</article>

@@ -1,0 +1,47 @@
+<div class="app-shell">
+  <pv-sidebar
+    class="app-shell__sidebar"
+    [sessions]="sessions()"
+    [loading]="sessionsLoading()"
+    [activeSessionId]="activeSessionId()"
+    [user]="user()"
+    [userMenuOpen]="userMenuOpen()"
+    (newProject)="newProject.emit()"
+    (sessionSelected)="sessionSelected.emit($event)"
+    (userMenuRequested)="userMenuRequested.emit($event)"
+    (userMenuAction)="userMenuAction.emit($event)"
+    (userMenuDismissed)="userMenuDismissed.emit($event)"
+  />
+
+  <pv-tool-switcher
+    class="app-shell__toolbar"
+    [activeTool]="activeTool()"
+    [notifications]="notifications()"
+    (toolSelected)="toolSelected.emit($event)"
+  />
+
+  <main class="app-shell__workspace" aria-label="Paperverse 创作工作区">
+    <ng-content />
+  </main>
+
+  <div class="app-shell__right-column">
+    <pv-mascot-guide
+      [message]="mascotMessage()"
+      [mode]="mascotMode()"
+      [paused]="mascotPaused()"
+      [command]="mascotCommand()"
+      (activated)="mascotActivated.emit()"
+    />
+    <pv-chat-panel
+      [mode]="chatMode()"
+      [conversationId]="conversationId()"
+      [busy]="chatBusy()"
+      [messages]="messages()"
+      [suggestedPrompts]="suggestedPrompts()"
+      (promptSelected)="promptSelected.emit($event)"
+      (messageSubmitted)="messageSubmitted.emit($event)"
+      (imageRequested)="imageRequested.emit($event)"
+      (voiceRequested)="voiceRequested.emit()"
+    />
+  </div>
+</div>

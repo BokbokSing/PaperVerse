@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "providers": [
+    {
+      "provider_id": "domain",
+      "runtime_image": "agentd-lowpoly-runtime:latest",
+      "runtime_image_digest": "sha256:e274964b7c3aec5fa1c63f6723689a7e9e168b0cc5aab2e7d9e1e84df1058f72",
+      "base_url": "http://lowpoly-domain:8791",
+      "token_env": "LOWPOLY_DOMAIN_TOKEN",
+      "accept_missing_provider_id": true,
+      "tools": [
+        {"name": "system.preflight", "version": "1.0.0"},
+        {"name": "artifact.inspect", "version": "1.0.0"},
+        {"name": "media.prepare_views", "version": "1.0.0", "resource_key": "gpu:0", "gpu_memory_gb": 36},
+        {"name": "media.prepare_text_views", "version": "1.0.0", "resource_key": "gpu:0", "gpu_memory_gb": 36},
+        {"name": "papercraft.pipeline", "version": "1.0.0"},
+        {"name": "abstract.plan", "version": "1.0.0"},
+        {"name": "abstract.build", "version": "1.0.0"},
+        {"name": "connector.solve", "version": "1.0.0"},
+        {"name": "papercraft.cutplan", "version": "1.0.0"},
+        {"name": "papercraft.unfold", "version": "1.0.0"},
+        {"name": "manual.compile", "version": "1.0.0"},
+        {"name": "quality.review", "version": "1.0.0"},
+        {"name": "product.package", "version": "1.0.0"}
+      ]
+    },
+    {
+      "provider_id": "hunyuan_shape",
+      "resource_key": "gpu:0",
+      "runtime_image": "agentd-lowpoly-hunyuan:latest",
+      "runtime_image_digest": "sha256:3ee1c3b2f2ca041178ac38322c2080a0329e40705e47b750f08a44d19f93a1ab",
+      "base_url": "http://lowpoly-hunyuan-shape:8801",
+      "token_env": "LOWPOLY_PROVIDER_HUNYUAN_SHAPE_TOKEN",
+      "tools": [{"name": "shape.hunyuan3d_2mv", "version": "1.0.0", "gpu_memory_gb": 52}]
+    },
+    {
+      "provider_id": "p3sam",
+      "resource_key": "gpu:0",
+      "runtime_image": "agentd-lowpoly-p3sam-flashattn:2.8.3",
+      "runtime_image_digest": "sha256:5a473629266e4a821681e15521448124b0c9c6038ef7fa878b7c6cd280ab393e",
+      "base_url": "http://lowpoly-p3sam:8802",
+      "token_env": "LOWPOLY_PROVIDER_P3SAM_TOKEN",
+      "tools": [{"name": "segment.p3sam", "version": "1.0.0", "gpu_memory_gb": 52}]
+    },
+    {
+      "provider_id": "hunyuan_paint",
+      "resource_key": "gpu:0",
+      "runtime_image": "agentd-lowpoly-hunyuan:latest",
+      "runtime_image_digest": "sha256:3ee1c3b2f2ca041178ac38322c2080a0329e40705e47b750f08a44d19f93a1ab",
+      "base_url": "http://lowpoly-hunyuan-paint:8803",
+      "token_env": "LOWPOLY_PROVIDER_HUNYUAN_PAINT_TOKEN",
+      "tools": [{"name": "texture.hunyuan3d_paint", "version": "1.0.0", "gpu_memory_gb": 64}]
+    },
+    {
+      "provider_id": "partfield",
+      "resource_key": "gpu:0",
+      "runtime_image": "agentd-lowpoly-partfield:latest",
+      "runtime_image_digest": "sha256:8d851c64996ed513c4c46d691e1c68143caf5d2e24f64ac06aa78afea7d430bb",
+      "base_url": "http://lowpoly-partfield:8805",
+      "token_env": "LOWPOLY_PROVIDER_PARTFIELD_TOKEN",
+      "tools": [
+        {"name": "segment.partfield", "version": "1.0.0", "gpu_memory_gb": 52},
+        {"name": "abstract.partfield_mc", "version": "1.0.0", "gpu_memory_gb": 52}
+      ]
+    },
+    {
+      "provider_id": "crossview_cartoon",
+      "runtime_image": "agentd-lowpoly-runtime:latest",
+      "runtime_image_digest": "sha256:e274964b7c3aec5fa1c63f6723689a7e9e168b0cc5aab2e7d9e1e84df1058f72",
+      "base_url": "http://lowpoly-crossview-cartoon:8806",
+      "token_env": "LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_TOKEN",
+      "tools": [{"name": "image.cross_view_cartoon_five", "version": "1.0.0", "gpu_memory_gb": 0}]
+    },
+    {
+      "provider_id": "house_v22",
+      "runtime_image": "agentd-lowpoly-house-v22:latest",
+      "runtime_image_digest": "sha256:d7ab337abfb4cd7154ee4df587382edf502544f91e39331df612e45ab8f48a0b",
+      "base_url": "http://lowpoly-house-v22:8807",
+      "token_env": "LOWPOLY_PROVIDER_HOUSE_V22_TOKEN",
+      "tools": [
+        {"name": "architecture.house_analyze", "version": "1.0.0", "gpu_memory_gb": 0},
+        {"name": "papercraft.house_compile", "version": "1.0.0", "gpu_memory_gb": 0},
+        {"name": "quality.house_review", "version": "1.0.0", "gpu_memory_gb": 0}
+      ]
+    }
+  ]
+}

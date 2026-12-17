@@ -1,0 +1,55 @@
+@use '../../../../styles/mixins' as mixins;
+
+:host {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.toggle {
+  width: 48px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--pv-color-border-strong);
+  border-radius: var(--pv-radius-round);
+  background: var(--pv-color-surface-muted);
+  transition:
+    background-color var(--pv-motion-base) var(--pv-ease-standard),
+    border-color var(--pv-motion-base) var(--pv-ease-standard),
+    box-shadow var(--pv-motion-fast) var(--pv-ease-standard);
+}
+
+.toggle__track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.toggle__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--pv-radius-round);
+  background: var(--pv-color-surface);
+  box-shadow: var(--pv-shadow-toggle-thumb);
+  transition: transform var(--pv-motion-base) var(--pv-ease-enter);
+}
+
+.toggle--checked {
+  border-color: var(--pv-color-brand-600);
+  background: var(--pv-color-brand-600);
+}
+
+.toggle--checked .toggle__thumb {
+  transform: translateX(20px);
+}
+
+.toggle:focus-visible {
+  @include mixins.focus-ring;
+}
+
+.toggle:disabled {
+  opacity: 0.45;
+}

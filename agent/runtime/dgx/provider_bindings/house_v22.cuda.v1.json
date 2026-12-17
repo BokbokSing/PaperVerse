@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "house_v22",
+  "tools": [
+    {
+      "name": "architecture.house_analyze",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_HOUSE_V22_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_house_analyze_tool.py",
+      "required_paths": ["agent/domain/house_v22/project_source/scripts/architecture_strategy_router.py"],
+      "required_python_paths": ["agent/domain", "agent/domain/house_v22/project_source/scripts"],
+      "required_python_modules": ["cv2", "numpy", "PIL", "src.lowpoly_paper.house_v22_tools"],
+      "path_fields": ["inputs.image"],
+      "argv": ["--image", "${inputs.image}", "--output-dir", "${job.output_dir}"],
+      "optional_argv": [
+        {"flag": "--title", "value": "parameters.title"},
+        {"flag": "--strategy-hint", "value": "parameters.strategy_hint"}
+      ]
+    },
+    {
+      "name": "papercraft.house_compile",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_HOUSE_V22_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_house_compile_tool.py",
+      "required_paths": [
+        "agent/domain/house_v22/project_source/scripts/architecture_strategy_router.py",
+        "/opt/house-v22/kb/case_records.jsonl",
+        "/opt/house-v22/kb/page_records.jsonl",
+        "/opt/house-v22/kb/pdf_records.jsonl",
+        "/opt/house-v22/kb/template_taxonomy.json",
+        "/opt/house-v22/kb/part_graph_candidates_v1/case_part_graph_summary.jsonl",
+        "/opt/house-v22/kb/part_graph_candidates_v1/page_part_graph_candidates.jsonl",
+        "/opt/house-v22/kb/visual_extraction_v1/visual_page_features.jsonl"
+      ],
+      "required_python_paths": ["agent/domain", "agent/domain/house_v22/project_source/scripts"],
+      "required_python_modules": ["cv2", "numpy", "PIL", "reportlab", "scipy", "sklearn", "skimage", "trimesh", "src.lowpoly_paper.house_v22_tools"],
+      "path_fields": ["inputs.image", "inputs.analysis"],
+      "argv": ["--image", "${inputs.image}", "--analysis", "${inputs.analysis}", "--output-dir", "${job.output_dir}", "--kb-dir", "/opt/house-v22/kb"],
+      "optional_argv": [
+        {"flag": "--title", "value": "parameters.title"}
+      ]
+    },
+    {
+      "name": "quality.house_review",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_HOUSE_V22_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_house_quality_tool.py",
+      "required_python_paths": ["agent/domain"],
+      "required_python_modules": ["src.lowpoly_paper.house_v22_tools"],
+      "path_fields": ["inputs.image", "inputs.bundle"],
+      "argv": ["--image", "${inputs.image}", "--bundle", "${inputs.bundle}", "--output-dir", "${job.output_dir}"]
+    }
+  ]
+}

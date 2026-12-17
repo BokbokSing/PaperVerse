@@ -1,0 +1,25 @@
+<div class="progress">
+  @if (showLabel() || showValue()) {
+    <div class="progress__meta">
+      @if (showLabel()) {
+        <span class="progress__label">{{ label() }}</span>
+      }
+      @if (showValue()) {
+        <span class="progress__value">{{ normalizedValue() }}%</span>
+      }
+    </div>
+  }
+  <div
+    class="progress__track"
+    role="progressbar"
+    [attr.aria-label]="label()"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="normalizedValue()"
+  >
+    <span
+      class="progress__fill progress__fill--{{ tone() }}"
+      [style.width.%]="normalizedValue()"
+    ></span>
+  </div>
+</div>

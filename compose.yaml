@@ -1,0 +1,698 @@
+# Public DGX Spark deployment template.
+# Copy .env.example to .env and set local model paths and secrets.
+# Host ports bind to loopback by default; expose only the web entry through an authenticated proxy.
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    gpus:
+    - driver: nvidia
+      count: all
+      capabilities:
+      - gpu
+    environment:
+    - CUDA_VISIBLE_DEVICES=0
+    - HF_HUB_OFFLINE=1
+    - TRANSFORMERS_OFFLINE=1
+    ports:
+    - 127.0.0.1:8000:8000
+    volumes:
+    - ${QWEN_MODEL_REPO:-./models/qwen}:/models/qwen-repo:ro
+    command:
+    - --model
+    - /models/qwen-repo
+    - --served-model-name
+    - nvidia/Qwen3.6-35B-A3B-NVFP4
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    - --trust-remote-code
+    - --dtype
+    - auto
+    - --max-model-len
+    - '65536'
+    - --gpu-memory-utilization
+    - '0.30'
+    - --enforce-eager
+    - --enable-auto-tool-choice
+    - --tool-call-parser
+    - qwen3_xml
+    - --enable-prefix-caching
+    - --async-scheduling
+    restart: unless-stopped
+  lowpoly-assets:
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.assets
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:rw
+    environment:
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - HTTP_PROXY=
+    - HTTPS_PROXY=
+    - ALL_PROXY=
+    - NO_PROXY=*
+    restart: 'no'
+  lowpoly-hunyuan-shape:
+    image: agentd-lowpoly-hunyuan:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.hunyuan
+    gpus:
+    - driver: nvidia
+      count: all
+      capabilities:
+      - gpu
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8801'
+    ports:
+    - 127.0.0.1:8801:8801
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/providers/hunyuan-shape:/var/lib/lowpoly-provider:rw
+    environment:
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=provider
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_PROVIDER_ID=hunyuan_shape
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/provider_bindings/hunyuan_shape.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-provider/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-provider/artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-hunyuan-shape:8801
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_PROVIDER_HUNYUAN_SHAPE_TOKEN:?set in .env}
+    - LOWPOLY_HUNYUAN_SHAPE_PYTHON=python3
+    - LOWPOLY_HUNYUAN_SHAPE_MODEL=/workspace/low-poly/vendor/hunyuan3d_models/Hunyuan3D-2mv
+    - HF_HUB_OFFLINE=1
+    - TRANSFORMERS_OFFLINE=1
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8801/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-p3sam:
+    image: agentd-lowpoly-p3sam-flashattn:2.8.3
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.p3sam-flashattn
+      args:
+        BASE_IMAGE: agentd-lowpoly-p3sam:latest
+    gpus:
+    - driver: nvidia
+      count: all
+      capabilities:
+      - gpu
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8802'
+    ports:
+    - 127.0.0.1:8802:8802
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_PROJECT_ROOT:-.}/vendor/hunyuan3d_models/sonata:/root/sonata:rw
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/providers/p3sam:/var/lib/lowpoly-provider:rw
+    environment:
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=provider
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_PROVIDER_ID=p3sam
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/provider_bindings/p3sam.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-provider/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-provider/artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-p3sam:8802
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_PROVIDER_P3SAM_TOKEN:?set in .env}
+    - LOWPOLY_P3SAM_PYTHON=python3
+    - HF_HUB_OFFLINE=1
+    - TRANSFORMERS_OFFLINE=1
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8802/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-hunyuan-paint:
+    image: agentd-lowpoly-hunyuan:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.hunyuan
+    gpus:
+    - driver: nvidia
+      count: all
+      capabilities:
+      - gpu
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8803'
+    ports:
+    - 127.0.0.1:8803:8803
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/providers/hunyuan-paint:/var/lib/lowpoly-provider:rw
+    environment:
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=provider
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_PROVIDER_ID=hunyuan_paint
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/provider_bindings/hunyuan_paint.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-provider/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-provider/artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-hunyuan-paint:8803
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_PROVIDER_HUNYUAN_PAINT_TOKEN:?set in .env}
+    - LOWPOLY_HUNYUAN_PAINT_PYTHON=python3
+    - HF_HUB_OFFLINE=1
+    - TRANSFORMERS_OFFLINE=1
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8803/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-sam2:
+    image: agentd-lowpoly-runtime:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.runtime
+    gpus:
+    - driver: nvidia
+      count: all
+      capabilities:
+      - gpu
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8804'
+    ports:
+    - 127.0.0.1:8804:8804
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/providers/sam2:/var/lib/lowpoly-provider:rw
+    environment:
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=provider
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_PROVIDER_ID=sam2
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/provider_bindings/sam2.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-provider/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-provider/artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-sam2:8804
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_PROVIDER_SAM2_TOKEN:?set in .env}
+    - SAM2_HOME=/workspace/low-poly/vendor/sam2
+    - SAM2_CHECKPOINT=/workspace/low-poly/vendor/sam2/checkpoints/sam2.1_hiera_tiny.pt
+    - SAM2_MODEL_CFG=configs/sam2.1/sam2.1_hiera_t.yaml
+    - SAM2_DEVICE=cuda
+    - HF_HUB_OFFLINE=1
+    - TRANSFORMERS_OFFLINE=1
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8804/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-partfield:
+    image: agentd-lowpoly-partfield:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.partfield
+    gpus:
+    - driver: nvidia
+      count: all
+      capabilities:
+      - gpu
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8805'
+    ports:
+    - 127.0.0.1:8805:8805
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${PARTFIELD_REPO_ROOT:-./vendor/PartField}:/opt/PartField:rw
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/providers/partfield:/var/lib/lowpoly-provider:rw
+    environment:
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src:/workspace/low-poly/agent/domain:/opt/PartField
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=provider
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_PROVIDER_ID=partfield
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/provider_bindings/partfield.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-provider/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-provider/artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-partfield:8805
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_PROVIDER_PARTFIELD_TOKEN:?set in .env}
+    - LOWPOLY_PARTFIELD_PYTHON=python3
+    - PARTFIELD_HOME=/opt/PartField
+    - PARTFIELD_CHECKPOINT=/opt/PartField/model/model_objaverse.ckpt
+    - HF_HUB_OFFLINE=1
+    - TRANSFORMERS_OFFLINE=1
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8805/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-crossview-cartoon:
+    image: agentd-lowpoly-runtime:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.runtime
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8806'
+    ports:
+    - 127.0.0.1:8806:8806
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/providers/crossview-cartoon:/var/lib/lowpoly-provider:rw
+    environment:
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src:/workspace/low-poly/agent/domain
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=provider
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_PROVIDER_ID=crossview_cartoon
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/provider_bindings/crossview_cartoon.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-provider/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-provider/artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-crossview-cartoon:8806
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_TOKEN:?set in .env}
+    - LOWPOLY_CROSSVIEW_PYTHON=python3
+    - EXTERNAL_IMAGE_API_TOKEN=${EXTERNAL_IMAGE_API_TOKEN:-}
+    - EXTERNAL_API_BASE=${EXTERNAL_API_BASE:-}
+    - EXTERNAL_IMAGE_MODEL=${EXTERNAL_IMAGE_MODEL:-}
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8806/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-house-v22:
+    image: agentd-lowpoly-house-v22:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.house-v22
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8807'
+    ports:
+    - 127.0.0.1:8807:8807
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:ro
+    - ${LOWPOLY_HOUSE_DATA_ROOT:-./models/house-v22}/provider:/var/lib/lowpoly-provider:rw
+    - ${LOWPOLY_HOUSE_DATA_ROOT:-./models/house-v22}/kb:/opt/house-v22/kb:ro
+    environment:
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src:/workspace/low-poly/agent/domain:/workspace/low-poly/agent/domain/house_v22/project_source/scripts
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=provider
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_PROVIDER_ID=house_v22
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/provider_bindings/house_v22.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-provider/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-provider/artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-house-v22:8807
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_PROVIDER_HOUSE_V22_TOKEN:?set in .env}
+    - LOWPOLY_HOUSE_V22_PYTHON=python3
+    - LOWPOLY_HOUSE_V22_KB=/opt/house-v22/kb
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8807/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-domain:
+    image: agentd-lowpoly-runtime:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}
+      dockerfile: agent/runtime/dgx/docker/Dockerfile.runtime
+    gpus:
+    - driver: nvidia
+      count: all
+      capabilities:
+      - gpu
+    command:
+    - python3
+    - -m
+    - lowpoly_dgx_worker.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8791'
+    ports:
+    - 127.0.0.1:8791:8791
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/artifacts:/var/lib/lowpoly-artifacts:rw
+    - ${LOWPOLY_DATA_ROOT:-./.data}/orchestrator:/var/lib/lowpoly-worker:rw
+    environment:
+    - EXTERNAL_IMAGE_API_TOKEN=${EXTERNAL_IMAGE_API_TOKEN:-}
+    - EXTERNAL_API_BASE=${EXTERNAL_API_BASE:-}
+    - EXTERNAL_IMAGE_MODEL=${EXTERNAL_IMAGE_MODEL:-}
+    - LOWPOLY_VIEW_POSE_BACKEND=${LOWPOLY_VIEW_POSE_BACKEND:-step37}
+    - LOWPOLY_VIEW_POSE_LOCAL_API_BASE=${LOWPOLY_VIEW_POSE_LOCAL_API_BASE:-http://vllm:8000/v1}
+    - LOWPOLY_VIEW_POSE_LOCAL_MODEL=${LOWPOLY_VIEW_POSE_LOCAL_MODEL:-nvidia/Qwen3.6-35B-A3B-NVFP4}
+    - LOWPOLY_VIEW_POSE_LOCAL_API_KEY=${LOWPOLY_VIEW_POSE_LOCAL_API_KEY:-}
+    - STEP_API_KEY=${STEP_API_KEY:-}
+    - STEP_API_BASE=${STEP_API_BASE:-https://api.stepfun.com/v1}
+    - STEP_MODEL=${STEP_MODEL:-step-3.7-flash}
+    - STEP_REASONING_EFFORT=${STEP_REASONING_EFFORT:-low}
+    - PYTHONPATH=/workspace/low-poly/agent/runtime/dgx/worker/src
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_WORKER_ROLE=orchestrator
+    - LOWPOLY_AGENTD_EXECUTION_PROVIDER=1
+    - LOWPOLY_WORKER_PROFILE=dgx_cuda
+    - LOWPOLY_DGX_TOOL_BINDINGS=/workspace/low-poly/agent/runtime/dgx/tool_bindings.cuda.v1.json
+    - LOWPOLY_PROVIDER_REGISTRY=/workspace/low-poly/agent/runtime/dgx/provider_registry.cuda.v1.json
+    - LOWPOLY_WORKER_STATE_ROOT=/var/lib/lowpoly-worker/state
+    - LOWPOLY_ARTIFACT_ROOT=/var/lib/lowpoly-artifacts
+    - LOWPOLY_INPUT_ROOT=/var/lib/lowpoly-inputs:/var/lib/lowpoly-artifacts
+    - LOWPOLY_WORKER_PUBLIC_BASE_URL=http://lowpoly-domain:8791
+    - LOWPOLY_WORKER_TOKEN=${LOWPOLY_WORKER_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_HUNYUAN_SHAPE_URL=http://lowpoly-hunyuan-shape:8801
+    - LOWPOLY_PROVIDER_HUNYUAN_SHAPE_TOKEN=${LOWPOLY_PROVIDER_HUNYUAN_SHAPE_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_P3SAM_URL=http://lowpoly-p3sam:8802
+    - LOWPOLY_PROVIDER_P3SAM_TOKEN=${LOWPOLY_PROVIDER_P3SAM_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_HUNYUAN_PAINT_URL=http://lowpoly-hunyuan-paint:8803
+    - LOWPOLY_PROVIDER_HUNYUAN_PAINT_TOKEN=${LOWPOLY_PROVIDER_HUNYUAN_PAINT_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_PARTFIELD_URL=http://lowpoly-partfield:8805
+    - LOWPOLY_PROVIDER_PARTFIELD_TOKEN=${LOWPOLY_PROVIDER_PARTFIELD_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_URL=http://lowpoly-crossview-cartoon:8806
+    - LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_TOKEN=${LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_HOUSE_V22_URL=http://lowpoly-house-v22:8807
+    - LOWPOLY_PROVIDER_HOUSE_V22_TOKEN=${LOWPOLY_PROVIDER_HOUSE_V22_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_SAM2_TOKEN=${LOWPOLY_PROVIDER_SAM2_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_HUNYUAN_DELIGHT_TOKEN=${LOWPOLY_PROVIDER_HUNYUAN_DELIGHT_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_SONATA_TOKEN=${LOWPOLY_PROVIDER_SONATA_TOKEN:?set in .env}
+    - SAM2_HOME=/workspace/low-poly/vendor/sam2
+    - SAM2_CHECKPOINT=/workspace/low-poly/vendor/sam2/checkpoints/sam2.1_hiera_tiny.pt
+    - SAM2_MODEL_CFG=configs/sam2.1/sam2.1_hiera_t.yaml
+    - SAM2_DEVICE=cuda
+    restart: unless-stopped
+  lowpoly-web:
+    image: agentd-lowpoly-web:latest
+    build:
+      context: ${LOWPOLY_PROJECT_ROOT:-.}/agent
+      dockerfile: runtime/dgx/docker/Dockerfile.bff
+    command:
+    - python3
+    - -m
+    - lowpoly_agent.server
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8810'
+    ports:
+    - 127.0.0.1:8810:8810
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/web:/var/lib/lowpoly-web:rw
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:rw
+    - /var/run/docker.sock:/var/run/docker.sock
+    - /usr/bin/docker:/usr/bin/docker:ro
+    - ${OPENSHELL_BIN:-/usr/local/bin/openshell}:/usr/local/bin/openshell:ro
+    - ${HOME}/.nemoclaw:/home/node/.nemoclaw:rw
+    - ${HOME}/.local/state/openshell:/home/node/.local/state/openshell:rw
+    - ${HOME}/.local/state/nemoclaw:/home/node/.local/state/nemoclaw:rw
+    - ${HOME}/.config/openshell:/home/node/.config/openshell:rw
+    environment:
+    - HOME=/home/node
+    - PYTHONPATH=/workspace/low-poly/agent/src
+    - LOWPOLY_AGENT_ROOT=/workspace/low-poly/agent
+    - LOWPOLY_AGENT_STATE_ROOT=/var/lib/lowpoly-web
+    - LOWPOLY_AGENT_SOURCE_ROOT=/var/lib/lowpoly-inputs
+    - LOWPOLY_AGENTD_URL=http://agentd-mcp:9119
+    - AGENTD_DOMAIN_TOKEN=${AGENTD_DOMAIN_TOKEN:?set in .env}
+    - LOWPOLY_AGENT_PUBLIC_URL=${LOWPOLY_AGENT_PUBLIC_URL:-http://127.0.0.1:8810}
+    - LOWPOLY_NEMOHERMES_BIN=/home/node/.nemoclaw/source/bin/nemohermes.js
+    - LOWPOLY_NEMOHERMES_NODE=node
+    - LOWPOLY_NEMOHERMES_SANDBOX=hermes-agentd
+    - LOWPOLY_AGENTD_MODEL=qwen-local
+    - LOWPOLY_AGENTD_MCP_SERVER=agentd
+    - LOWPOLY_DOMAIN_MCP_SERVER=lowpoly_papercraft
+    - OPENSHELL_GATEWAY_ENDPOINT=http://openshell:8080
+    - OPENSHELL_TLS_CA=/home/node/.local/state/nemoclaw/openshell-docker-gateway/tls/ca.crt
+    - OPENSHELL_TLS_CERT=/home/node/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.crt
+    - OPENSHELL_TLS_KEY=/home/node/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.key
+    healthcheck:
+      test:
+      - CMD
+      - python3
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8810/healthz', timeout=3)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+  lowpoly-runtime-cleanup:
+    image: agentd-lowpoly-web:latest
+    command:
+    - python3
+    - /workspace/low-poly/agent/scripts/cleanup_orphaned_openshell.py
+    - --apply
+    - --retention-hours
+    - '24'
+    volumes:
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/web:/var/lib/lowpoly-web:ro
+    - /var/run/docker.sock:/var/run/docker.sock
+    - /usr/bin/docker:/usr/bin/docker:ro
+    - ${OPENSHELL_BIN:-/usr/local/bin/openshell}:/usr/local/bin/openshell:ro
+    - ${HOME}/.local/state/openshell:/home/node/.local/state/openshell:rw
+    - ${HOME}/.local/state/nemoclaw:/home/node/.local/state/nemoclaw:rw
+    - ${HOME}/.config/openshell:/home/node/.config/openshell:rw
+    environment:
+    - HOME=/home/node
+    - LOWPOLY_AGENT_STATE_ROOT=/var/lib/lowpoly-web
+    - OPENSHELL_GATEWAY_ENDPOINT=http://openshell:8080
+    - OPENSHELL_TLS_CA=/home/node/.local/state/nemoclaw/openshell-docker-gateway/tls/ca.crt
+    - OPENSHELL_TLS_CERT=/home/node/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.crt
+    - OPENSHELL_TLS_KEY=/home/node/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.key
+    depends_on:
+      lowpoly-web:
+        condition: service_healthy
+      openshell:
+        condition: service_started
+    restart: 'no'
+  openshell:
+    image: ghcr.io/nvidia/openshell/gateway:latest
+    user: 0:0
+    ports:
+    - 127.0.0.1:17670:8080
+    - 127.0.0.1:8080:8080
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - /data/openshell:/data/openshell:rw
+    - ${HOME}/.local/state/agentd-openshell:/var/lib/openshell/state:rw
+    - ./agentd/sandbox/openshell-gateway.toml:/config/openshell-gateway.toml:ro
+    - ${HOME}/.local/state/nemoclaw/openshell-docker-gateway/tls:/config/tls:ro
+    - ${HOME}/.local/state/nemoclaw/openshell-docker-gateway/tls/jwt:/config/jwt:ro
+    - ${OPENSHELL_SUPERVISOR_BIN:-/usr/local/libexec/openshell-sandbox}:/usr/local/bin/openshell-sandbox:ro
+    environment:
+    - XDG_STATE_HOME=/var/lib/openshell/state
+    command:
+    - --config
+    - /config/openshell-gateway.toml
+    - --port
+    - '8080'
+    - --bind-address
+    - 0.0.0.0
+    restart: unless-stopped
+  agentd:
+    build:
+      context: .
+      dockerfile: agentd/Dockerfile
+    ports:
+    - 127.0.0.1:9118:9118
+    volumes:
+    - ${AGENTD_STATE_ROOT:-./.data/agentd}:/home/agentd/.agentd:rw
+    - ${HOME}/.hermes:/home/agentd/.hermes:ro
+    - ${HOME}/.local/state/openshell:/home/agentd/.local/state/openshell:ro
+    - ${HOME}/.local/state/nemoclaw:/home/agentd/.local/state/nemoclaw:ro
+    - ${HOME}/.config/openshell:/home/agentd/.config/openshell:ro
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${OPENSHELL_BIN:-/usr/local/bin/openshell}:/usr/local/bin/openshell:ro
+    environment:
+    - AGENTD_HOME=/home/agentd/.agentd
+    - STEP_API_KEY=${STEP_API_KEY:-}
+    - STEP_API_BASE=${STEP_API_BASE:-https://api.stepfun.com/v1}
+    - OPENSHELL_GATEWAY_ENDPOINT=http://openshell:8080
+    - OPENSHELL_TLS_CA=/home/agentd/.local/state/nemoclaw/openshell-docker-gateway/tls/ca.crt
+    - OPENSHELL_TLS_CERT=/home/agentd/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.crt
+    - OPENSHELL_TLS_KEY=/home/agentd/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.key
+    - PYTHONPATH=/opt/agentd
+    restart: unless-stopped
+  agentd-mcp:
+    build:
+      context: .
+      dockerfile: agentd/Dockerfile
+    command:
+    - python3
+    - /opt/agentd/mcp-http-server.py
+    - --port
+    - '9119'
+    ports:
+    - 127.0.0.1:9119:9119
+    volumes:
+    - ${AGENTD_STATE_ROOT:-./.data/agentd}:/home/agentd/.agentd:rw
+    - ${HOME}/.hermes:/home/agentd/.hermes:ro
+    - ${HOME}/.local/state/openshell:/home/agentd/.local/state/openshell:ro
+    - ${HOME}/.local/state/nemoclaw:/home/agentd/.local/state/nemoclaw:ro
+    - ${HOME}/.config/openshell:/home/agentd/.config/openshell:ro
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ${OPENSHELL_BIN:-/usr/local/bin/openshell}:/usr/local/bin/openshell:ro
+    - ${LOWPOLY_DATA_ROOT:-./.data}/inputs:/var/lib/lowpoly-inputs:rw
+    environment:
+    - AGENTD_HOME=/home/agentd/.agentd
+    - STEP_API_KEY=${STEP_API_KEY:-}
+    - STEP_API_BASE=${STEP_API_BASE:-https://api.stepfun.com/v1}
+    - AGENTD_PROVIDER_REGISTRY=/opt/agentd/providers.json
+    - AGENTD_DOMAIN_TOKEN=${AGENTD_DOMAIN_TOKEN:?set in .env}
+    - AGENTD_ARTIFACT_CACHE_ROOT=/var/lib/lowpoly-inputs/agentd-artifacts
+    - AGENTD_GPU_TOTAL_GB=128
+    - AGENTD_GPU_RESERVE_GB=48
+    - LOWPOLY_TOOL_CATALOG=/workspace/low-poly/agent/platform/contracts/tool_catalog.v1.json
+    - OPENSHELL_GATEWAY_ENDPOINT=http://openshell:8080
+    - OPENSHELL_TLS_CA=/home/agentd/.local/state/nemoclaw/openshell-docker-gateway/tls/ca.crt
+    - OPENSHELL_TLS_CERT=/home/agentd/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.crt
+    - OPENSHELL_TLS_KEY=/home/agentd/.local/state/nemoclaw/openshell-docker-gateway/tls/client/tls.key
+    - LOWPOLY_DOMAIN_TOKEN=${LOWPOLY_WORKER_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_HUNYUAN_SHAPE_TOKEN=${LOWPOLY_PROVIDER_HUNYUAN_SHAPE_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_P3SAM_TOKEN=${LOWPOLY_PROVIDER_P3SAM_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_HUNYUAN_PAINT_TOKEN=${LOWPOLY_PROVIDER_HUNYUAN_PAINT_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_PARTFIELD_TOKEN=${LOWPOLY_PROVIDER_PARTFIELD_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_TOKEN=${LOWPOLY_PROVIDER_CROSSVIEW_CARTOON_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_HOUSE_V22_TOKEN=${LOWPOLY_PROVIDER_HOUSE_V22_TOKEN:?set in .env}
+    - LOWPOLY_PROVIDER_SAM2_TOKEN=${LOWPOLY_PROVIDER_SAM2_TOKEN:?set in .env}
+    - PYTHONPATH=/opt/agentd
+    restart: unless-stopped
+  nemoclaw:
+    build:
+      context: .
+      dockerfile: deploy/nemoclaw/Dockerfile
+      args:
+        NEMOCLAW_BASE_IMAGE: ${NEMOCLAW_BASE_IMAGE:-agentd-nemoclaw-runtime:latest}
+    image: agentd-nemoclaw-compose:latest
+    network_mode: host
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    - /usr/bin/docker:/usr/bin/docker:ro
+    - /usr/libexec/docker/cli-plugins/docker-buildx:/usr/libexec/docker/cli-plugins/docker-buildx:ro
+    - ${HOME}/.nemoclaw:/home/node/.nemoclaw:rw
+    - ${HOME}/.local/state/openshell:/home/node/.local/state/openshell:rw
+    - ${HOME}/.local/state/nemoclaw:/home/node/.local/state/nemoclaw:rw
+    - ${HOME}/.config/openshell:/home/node/.config/openshell:rw
+    - ${LOWPOLY_PROJECT_ROOT:-.}:/workspace/low-poly:ro
+    - ./agentd:/home/node/.agentd:ro
+    environment:
+    - HOME=/home/node
+    - NEMOCLAW_NON_INTERACTIVE=1
+    - LOWPOLY_PROJECT_ROOT=/workspace/low-poly
+    - LOWPOLY_NEMOHERMES_SANDBOX=hermes-agentd
+    - LOWPOLY_NEMOHERMES_MODEL=nvidia/Qwen3.6-35B-A3B-NVFP4
+    command:
+    - sh
+    - -c
+    - 'sh /home/node/.agentd/bootstrap-nemohermes.sh &&
+
+      exec tail -f /dev/null
+
+      '
+    healthcheck:
+      test:
+      - CMD
+      - test
+      - -f
+      - /tmp/nemohermes-bootstrap-ready
+      interval: 15s
+      timeout: 3s
+      retries: 20
+      start_period: 180s
+    restart: unless-stopped
+volumes:
+  agentd-data: null
+name: lowpoly

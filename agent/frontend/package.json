@@ -1,0 +1,55 @@
+{
+  "name": "paperverse-agent-frontend",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "assets:check": "node scripts/validate-assets.mjs",
+    "mascot:render": "node scripts/mascot/render-xiaobai.mjs",
+    "mascot:check": "python3 scripts/mascot/validate-xiaobai-atlas.py",
+    "mascot:previews": "python3 scripts/mascot/render-xiaobai-previews.py",
+    "lint": "eslint .",
+    "format": "prettier --check .",
+    "format:write": "prettier --write .",
+    "test": "ng test",
+    "test:ci": "ng test --watch=false",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots"
+  },
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "npm": ">=11.12.1 <12"
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.0.5",
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@ng-icons/core": "^34.0.0",
+    "@ng-icons/lucide": "^34.0.0",
+    "rxjs": "~7.8.0",
+    "three": "^0.185.1",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.7",
+    "@angular/cli": "^22.0.7",
+    "@angular/compiler-cli": "^22.0.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.61.1",
+    "@types/three": "^0.185.1",
+    "angular-eslint": "^22.1.0",
+    "eslint": "^10.7.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.64.0",
+    "vitest": "^4.0.8"
+  }
+}

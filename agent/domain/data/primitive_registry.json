@@ -1,0 +1,101 @@
+{
+  "version": "v1",
+  "primitives": [
+    {
+      "id": "box",
+      "params": ["width", "depth", "height"],
+      "generator": "make_box",
+      "unfold_strategy": "box_cross",
+      "default_connectors": ["glue_tab"],
+      "difficulty": 1
+    },
+    {
+      "id": "prism",
+      "params": ["radius", "height", "sides"],
+      "generator": "make_prism",
+      "unfold_strategy": "side_band_and_caps",
+      "default_connectors": ["glue_tab", "wrap_seam"],
+      "difficulty": 2
+    },
+    {
+      "id": "cylinder",
+      "params": ["radius", "height", "sides"],
+      "generator": "make_cylinder",
+      "unfold_strategy": "side_band_and_caps",
+      "default_connectors": ["glue_tab", "wrap_seam"],
+      "difficulty": 2
+    },
+    {
+      "id": "cone",
+      "params": ["radius", "height", "sides"],
+      "generator": "make_cone",
+      "unfold_strategy": "sector_and_base",
+      "default_connectors": ["glue_tab", "wrap_seam"],
+      "difficulty": 2
+    },
+    {
+      "id": "truncated_cone",
+      "params": ["bottom_radius", "top_radius", "height", "sides"],
+      "generator": "make_truncated_cone",
+      "unfold_strategy": "ring_sector_and_caps",
+      "default_connectors": ["glue_tab", "wrap_seam"],
+      "difficulty": 3
+    },
+    {
+      "id": "oval_polyhedron",
+      "params": ["length", "width", "height", "segments"],
+      "generator": "make_oval_polyhedron",
+      "unfold_strategy": "faceted_patches",
+      "default_connectors": ["glue_tab"],
+      "difficulty": 3
+    },
+    {
+      "id": "dome",
+      "params": ["radius", "height", "segments"],
+      "generator": "make_dome",
+      "unfold_strategy": "petal_shell",
+      "default_connectors": ["glue_tab"],
+      "difficulty": 3
+    },
+    {
+      "id": "strip",
+      "params": ["length", "width", "bend"],
+      "generator": "make_strip",
+      "unfold_strategy": "flat_strip",
+      "default_connectors": ["glue_tab"],
+      "difficulty": 1
+    },
+    {
+      "id": "leaf_plate",
+      "params": ["length", "width", "fold_angle"],
+      "generator": "make_leaf_plate",
+      "unfold_strategy": "flat_plate_with_center_fold",
+      "default_connectors": ["slot_insert", "glue_tab"],
+      "difficulty": 2
+    },
+    {
+      "id": "flat_applique",
+      "params": ["outline", "scale"],
+      "generator": "make_flat_applique",
+      "unfold_strategy": "flat_decal",
+      "default_connectors": ["layer_stack", "glue_tab"],
+      "difficulty": 1
+    },
+    {
+      "id": "layer_stack",
+      "params": ["layers", "spacing"],
+      "generator": "make_layer_stack",
+      "unfold_strategy": "stacked_flat_parts",
+      "default_connectors": ["layer_stack"],
+      "difficulty": 2
+    },
+    {
+      "id": "base_stand",
+      "params": ["width", "depth", "slot_width"],
+      "generator": "make_base_stand",
+      "unfold_strategy": "interlocking_base",
+      "default_connectors": ["base_stand", "tab_slot_lock"],
+      "difficulty": 2
+    }
+  ]
+}

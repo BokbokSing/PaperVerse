@@ -1,0 +1,42 @@
+FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS cuda-devel
+
+FROM vllm/vllm-openai:latest
+
+USER root
+COPY vendor/Hunyuan3D-2 /opt/Hunyuan3D-2
+RUN sed -i 's|http://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ubuntu-ports|g' /etc/apt/sources.list \
+    && apt-get -o Acquire::Retries=3 update \
+    && apt-get install -y --no-install-recommends git build-essential libgl1 libopengl0 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && test "$(git -C /opt/Hunyuan3D-2 rev-parse HEAD)" = f8db63096c8282cb27354314d896feba5ba6ff8a \
+    && pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ \
+         -r /opt/Hunyuan3D-2/requirements.txt \
+    && pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ \
+         -e /opt/Hunyuan3D-2
+RUN sed -i 's/custom_pipeline=custom_pipeline_path, torch_dtype=/custom_pipeline=custom_pipeline_path, trust_remote_code=True, torch_dtype=/' \
+      /opt/Hunyuan3D-2/hy3dgen/texgen/utils/multiview_utils.py \
+    && sed -i '1a# Modified by LowPoly: enabled explicit trust_remote_code for the local custom pipeline.' \
+      /opt/Hunyuan3D-2/hy3dgen/texgen/utils/multiview_utils.py
+# rembg >=2.0.70 requires NumPy >=2.3, which conflicts with the local
+# vLLM/LMCache stack. 2.0.69 has an unconstrained NumPy dependency and is the
+# newest compatible official release.
+RUN (pip check 2>&1 | sort -u > /tmp/pip-check.before || true) \
+    && pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ numpy==2.2.6 rembg==2.0.69 \
+    && (pip check 2>&1 | sort -u > /tmp/pip-check.after || true) \
+    && python3 -c 'from importlib.metadata import version; from pathlib import Path; before=set(Path("/tmp/pip-check.before").read_text().splitlines()); after=set(Path("/tmp/pip-check.after").read_text().splitlines()); added=after-before; assert not added, f"new dependency conflicts: {sorted(added)}"; assert version("numpy")=="2.2.6" and version("rembg")=="2.0.69"; import numpy, rembg; print("Hunyuan NumPy/rembg compatibility: PASS")'
+COPY --from=cuda-devel /usr/local/cuda-13.0/targets/sbsa-linux/include/ \
+    /usr/local/cuda-13.0/targets/sbsa-linux/include/
+ENV TORCH_CUDA_ARCH_LIST=12.1 \
+    LD_LIBRARY_PATH=/usr/local/lib/python3.12/dist-packages/torch/lib:${LD_LIBRARY_PATH}
+# Hunyuan3D-2 README installs both texture extensions with setup.py.
+RUN cd /opt/Hunyuan3D-2/hy3dgen/texgen/custom_rasterizer \
+    && python3 setup.py install \
+    && cd /opt/Hunyuan3D-2/hy3dgen/texgen/differentiable_renderer \
+    && python3 setup.py install \
+    && python3 -c 'from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline; from hy3dgen.texgen import Hunyuan3DPaintPipeline; import custom_rasterizer, mesh_processor; print("official Hunyuan Shape/Paint/Delight install: PASS")'
+
+WORKDIR /workspace/low-poly
+ENV PYTHONUNBUFFERED=1 \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1
+ENTRYPOINT []

@@ -1,0 +1,4 @@
+**
+!vendor/sam2/**
+!vendor/eva-decord/**
+!agent/runtime/dgx/docker/Dockerfile.runtime

@@ -1,0 +1,162 @@
+<main #landingBoundary class="landing" aria-label="Paperverse">
+  <div class="landing__badges" aria-label="合作与活动标识">
+    <button type="button" (click)="celebrate($event)">DGX Spark</button>
+    <button type="button" (click)="celebrate($event)">Hackathon</button>
+    <button type="button" (click)="celebrate($event)">Orbis</button>
+  </div>
+
+  <div class="landing__ruler" aria-hidden="true" data-landing-static="ruler">
+    <span class="landing__prop-art">
+      <img src="/assets/images/landing/deco-ruler.png" alt="" draggable="false" />
+    </span>
+  </div>
+  <div
+    cdkDrag
+    class="landing__prop landing__prop--scissors"
+    role="img"
+    tabindex="0"
+    aria-label="可拖动的剪刀"
+    [cdkDragBoundary]="landingBoundary"
+    data-landing-prop="scissors"
+  >
+    <span class="landing__prop-art">
+      <img src="/assets/images/landing/deco-scissors.png" alt="" draggable="false" />
+    </span>
+  </div>
+  <div
+    cdkDrag
+    class="landing__prop landing__prop--tape"
+    role="img"
+    tabindex="0"
+    aria-label="可拖动的卷尺"
+    [cdkDragBoundary]="landingBoundary"
+    data-landing-prop="tape"
+  >
+    <span class="landing__prop-art">
+      <img src="/assets/images/landing/deco-tape-measure-full.png" alt="" draggable="false" />
+    </span>
+  </div>
+  <div
+    cdkDrag
+    class="landing__prop landing__prop--glue-stick"
+    role="img"
+    tabindex="0"
+    aria-label="可拖动的胶棒"
+    [cdkDragBoundary]="landingBoundary"
+    data-landing-prop="glue-stick"
+  >
+    <span class="landing__prop-art">
+      <img src="/assets/images/landing/deco-glue-stick-full.png" alt="" draggable="false" />
+    </span>
+  </div>
+  <div
+    cdkDrag
+    class="landing__prop landing__prop--glue-bottle"
+    role="img"
+    tabindex="0"
+    aria-label="可拖动的胶水瓶"
+    [cdkDragBoundary]="landingBoundary"
+    data-landing-prop="glue-bottle"
+  >
+    <span class="landing__prop-art">
+      <img src="/assets/images/landing/deco-glue-bottle-full.png" alt="" draggable="false" />
+    </span>
+  </div>
+
+  <div #paperBoundary class="landing__showcase" aria-label="装有纸模的纸箱">
+    <img class="landing__showcase-bg" src="/assets/images/landing/mockup-phone-bg.jpg" alt="" />
+    <div
+      cdkDrag
+      class="landing__paper landing__paper--banana"
+      role="img"
+      tabindex="0"
+      aria-label="可在纸箱内拖动的香蕉纸模"
+      [cdkDragBoundary]="paperBoundary"
+      data-landing-paper="banana"
+    >
+      <img src="/assets/images/landing/mockup-screen-3.png" alt="" draggable="false" />
+    </div>
+    <div
+      cdkDrag
+      class="landing__paper landing__paper--apple"
+      role="img"
+      tabindex="0"
+      aria-label="可在纸箱内拖动的苹果纸模"
+      [cdkDragBoundary]="paperBoundary"
+      data-landing-paper="apple"
+    >
+      <img src="/assets/images/landing/mockup-screen-1.png" alt="" draggable="false" />
+    </div>
+  </div>
+
+  <section class="landing__brand" aria-labelledby="landing-title">
+    <div class="landing__brand-art">
+      <button
+        class="landing__chinese-title"
+        type="button"
+        aria-label="点击纸宇宙标题洒出彩带"
+        (click)="celebrate($event)"
+      >
+        <img src="/assets/images/landing/title-zhi.svg" alt="" />
+        <img src="/assets/images/landing/title-yu.svg" alt="" />
+        <img src="/assets/images/landing/title-zhou.svg" alt="" />
+        <img class="landing__pink-mark" src="/assets/images/landing/decoration-pink.svg" alt="" />
+        <img class="landing__hash" src="/assets/images/landing/char-hash.svg" alt="" />
+      </button>
+
+      <div class="landing__script-title">
+        <img
+          class="landing__papercraft-label"
+          src="/assets/images/landing/decoration-papercraft-label.svg"
+          alt=""
+        />
+        <img
+          class="landing__paperverse-script"
+          src="/assets/images/landing/decoration-paperverse-script.svg"
+          alt=""
+        />
+      </div>
+
+      <img
+        class="landing__ribbon landing__ribbon--green"
+        src="/assets/images/landing/decoration-green-ribbon.svg"
+        alt=""
+      />
+      <img
+        class="landing__ribbon landing__ribbon--blue"
+        src="/assets/images/landing/decoration-blue-ribbon.svg"
+        alt=""
+      />
+      <img
+        class="landing__ribbon landing__ribbon--orange"
+        src="/assets/images/landing/decoration-orange-ribbon.svg"
+        alt=""
+      />
+    </div>
+
+    <h1 id="landing-title">
+      <button type="button" (click)="celebrate($event)">Paperverse</button>
+    </h1>
+    <p>一个让 AI 把想象折成现实的多模态创作工作室</p>
+    <button type="button" (click)="started.emit()">开始</button>
+  </section>
+
+  @for (burst of confettiBursts(); track burst.id) {
+    <span
+      class="landing__confetti-burst"
+      aria-hidden="true"
+      [style.left.px]="burst.x"
+      [style.top.px]="burst.y"
+    >
+      @for (piece of burst.pieces; track piece.id) {
+        <i
+          class="landing__confetti landing__confetti--{{ piece.tone }}"
+          [style.--confetti-x]="piece.x + 'px'"
+          [style.--confetti-y]="piece.y + 'px'"
+          [style.--confetti-rotation]="piece.rotation + 'deg'"
+          [style.animation-delay.ms]="piece.delay"
+        ></i>
+      }
+    </span>
+  }
+</main>

@@ -1,0 +1,81 @@
+@media screen {
+  .gallery-print-sheet {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  app-root,
+  main {
+    min-width: 0;
+    background: #ffffff !important;
+    print-color-adjust: exact;
+  }
+
+  body {
+    color: #000000;
+  }
+
+  [data-print-hidden],
+  .pv-tooltip,
+  .pv-toast-region {
+    display: none !important;
+  }
+
+  img {
+    break-inside: avoid;
+  }
+
+  app-root > * {
+    display: none !important;
+  }
+
+  app-root > .gallery-print-sheet {
+    display: grid !important;
+    min-height: calc(100vh - 24mm);
+    align-content: start;
+    color: #111111;
+    font-family: Arial, 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+    gap: 8mm;
+  }
+
+  .gallery-print-sheet header {
+    display: grid;
+    border-bottom: 1px solid #222222;
+    padding-bottom: 5mm;
+    gap: 2mm;
+  }
+
+  .gallery-print-sheet h1,
+  .gallery-print-sheet p {
+    margin: 0;
+  }
+
+  .gallery-print-sheet h1 {
+    font-size: 20pt;
+  }
+
+  .gallery-print-sheet p,
+  .gallery-print-sheet span,
+  .gallery-print-sheet footer {
+    font-size: 9pt;
+  }
+
+  .gallery-print-sheet > img {
+    width: 100%;
+    max-height: 220mm;
+    object-fit: contain;
+  }
+
+  .gallery-print-sheet footer {
+    border-top: 1px solid #777777;
+    padding-top: 4mm;
+  }
+}

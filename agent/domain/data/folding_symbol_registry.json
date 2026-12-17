@@ -1,0 +1,75 @@
+{
+  "version": "v1",
+  "symbols": [
+    {
+      "id": "cut",
+      "label": "Cut",
+      "layer": "outer_cut",
+      "description": "Solid outline to cut.",
+      "manual_cue": "Cut along the solid line."
+    },
+    {
+      "id": "mountain_fold",
+      "label": "Mountain fold",
+      "layer": "mountain_fold",
+      "description": "Fold so the printed side forms a ridge.",
+      "manual_cue": "Fold outward on the red dash-dot line."
+    },
+    {
+      "id": "valley_fold",
+      "label": "Valley fold",
+      "layer": "valley_fold",
+      "description": "Fold so the printed side forms a valley.",
+      "manual_cue": "Fold inward on the blue dashed line."
+    },
+    {
+      "id": "score",
+      "label": "Score",
+      "layer": "score",
+      "description": "Lightly score before bending or to mark shallow detail.",
+      "manual_cue": "Score lightly; do not cut through."
+    },
+    {
+      "id": "glue",
+      "label": "Glue",
+      "layer": "glue_area",
+      "description": "Apply glue to the marked tab and match labels.",
+      "manual_cue": "Glue matching labels together."
+    },
+    {
+      "id": "slot_insert",
+      "label": "Insert slot",
+      "layer": "slot_cut",
+      "description": "Cut slot and insert matching tab.",
+      "manual_cue": "Insert the tab into the matching slot."
+    },
+    {
+      "id": "hinge_fold",
+      "label": "Hinge fold",
+      "layer": "hinge_fold",
+      "description": "Fold an attached lid, door, or flap around its hinge score.",
+      "manual_cue": "Fold the hinged panel along the long dashed hinge line."
+    },
+    {
+      "id": "rotate_view",
+      "label": "Rotate view",
+      "layer": "warning",
+      "description": "Rotate model before the next operation.",
+      "manual_cue": "Rotate the model to the indicated side."
+    },
+    {
+      "id": "turn_over",
+      "label": "Turn over",
+      "layer": "warning",
+      "description": "Flip the part to the opposite side.",
+      "manual_cue": "Turn the part over before gluing."
+    },
+    {
+      "id": "final_closure",
+      "label": "Final closure",
+      "layer": "warning",
+      "description": "Last glue/closure operation may be hard to reach.",
+      "manual_cue": "Close this tab last and press from outside."
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+:host {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: min(200px, calc((100% - 32px) / 3));
+  height: 200px;
+}
+
+.sticky-note {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--pv-color-mint-300);
+  box-shadow: var(--pv-shadow-paper);
+  color: var(--pv-color-brand-900);
+  cursor: grab;
+  grid-template-rows: 31px minmax(0, 1fr) auto;
+  transition:
+    box-shadow var(--pv-motion-fast) var(--pv-ease-standard),
+    border-color var(--pv-motion-fast) var(--pv-ease-standard),
+    transform var(--pv-motion-fast) var(--pv-ease-standard);
+}
+
+.sticky-note:active {
+  cursor: grabbing;
+}
+
+.sticky-note--yellow {
+  background: var(--pv-color-paper-yellow);
+}
+
+.sticky-note--pink {
+  background: var(--pv-color-paper-pink);
+}
+
+.sticky-note--blue {
+  background: var(--pv-color-paper-blue);
+}
+
+.sticky-note--lilac {
+  background: var(--pv-color-paper-lilac);
+}
+
+.sticky-note > header {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  border-bottom: 1px solid color-mix(in srgb, var(--pv-color-brand-900) 50%, transparent);
+}
+
+.sticky-note h3 {
+  min-width: 0;
+  overflow: hidden;
+  padding: 7px 15px;
+  font-size: var(--pv-font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sticky-note__title-editor {
+  width: calc(100% - 38px);
+  height: 24px;
+  margin-left: 7px;
+  padding: 2px 7px;
+  border: 1px solid var(--pv-color-brand-700);
+  border-radius: var(--pv-radius-xs);
+  background: color-mix(in srgb, var(--pv-color-surface) 72%, transparent);
+  color: var(--pv-color-brand-900);
+  font-size: var(--pv-font-size-xs);
+  outline: 0;
+}
+
+.sticky-note__title-editor:focus-visible {
+  box-shadow: var(--pv-focus-ring);
+}
+
+.sticky-note__delete {
+  position: absolute;
+  z-index: 2;
+  top: 1px;
+  right: 1px;
+  opacity: 0;
+  transition: opacity var(--pv-motion-fast) var(--pv-ease-standard);
+}
+
+.sticky-note:is(:hover, :focus-within, .sticky-note--selected) .sticky-note__delete {
+  opacity: 1;
+}
+
+.sticky-note__content {
+  min-height: 0;
+  overflow: hidden;
+  outline: 0;
+}
+
+.sticky-note__content:focus-visible {
+  box-shadow: none;
+}
+
+.sticky-note:is(:hover, :focus-within, .sticky-note--selected),
+.sticky-note.cdk-drag-dragging {
+  border-color: var(--pv-color-paper-pink);
+}
+
+.sticky-note p {
+  height: 100%;
+  padding: 16px 14px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.sticky-note textarea {
+  width: calc(100% - 16px);
+  height: calc(100% - 14px);
+  min-height: 0;
+  margin: 7px 8px;
+  padding: 8px;
+  resize: none;
+  border: 1px solid var(--pv-color-brand-700);
+  border-radius: var(--pv-radius-xs);
+  background: color-mix(in srgb, var(--pv-color-surface) 72%, transparent);
+  color: var(--pv-color-brand-900);
+  font-size: 11px;
+  line-height: 1.5;
+  outline: 0;
+}
+
+.sticky-note textarea:focus-visible {
+  box-shadow: var(--pv-focus-ring);
+}
+
+.sticky-note footer {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 7px;
+  border-top: 1px solid color-mix(in srgb, var(--pv-color-brand-900) 24%, transparent);
+  background: color-mix(in srgb, var(--pv-color-surface) 72%, transparent);
+  gap: 5px;
+}
+
+.sticky-note footer > span,
+.sticky-note footer div,
+.sticky-note footer button {
+  display: flex;
+  align-items: center;
+}
+
+.sticky-note footer > span {
+  gap: 3px;
+  font-size: 9px;
+  font-weight: var(--pv-font-weight-semibold);
+  white-space: nowrap;
+}
+
+.sticky-note footer div {
+  gap: 3px;
+}
+
+.sticky-note footer button {
+  height: 24px;
+  gap: 2px;
+  padding: 0 5px;
+  border-radius: var(--pv-radius-xs);
+  background: var(--pv-color-brand-800);
+  color: var(--pv-color-text-on-dark);
+  font-size: 9px;
+}
+
+.sticky-note footer button:last-child {
+  background: transparent;
+  color: var(--pv-color-brand-900);
+}
+
+.sticky-note--highlighted {
+  animation: pv-note-highlight 1.2s var(--pv-ease-enter);
+}
+
+.cdk-drag-dragging {
+  box-shadow: 0 18px 28px rgb(12 48 40 / 30%);
+}
+
+@keyframes pv-note-highlight {
+  0%,
+  100% {
+    box-shadow: var(--pv-shadow-paper);
+  }
+
+  35% {
+    box-shadow:
+      var(--pv-shadow-paper),
+      0 0 0 4px var(--pv-color-accent-600);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-note--highlighted {
+    animation-duration: 1ms;
+  }
+}

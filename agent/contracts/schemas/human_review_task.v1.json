@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/human_review_task.v1.json",
+  "title": "HumanReviewTask V1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "review_id",
+    "run_id",
+    "stage",
+    "attempt",
+    "status",
+    "failed_gate_ids",
+    "evidence_artifact_ids",
+    "allowed_actions",
+    "created_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "review_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "stage": {"type": "string"},
+    "attempt": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["open", "resolved", "cancelled"]},
+    "title": {"type": "string"},
+    "summary": {"type": "string"},
+    "failed_gate_ids": {"type": "array", "items": {"type": "string"}},
+    "evidence_artifact_ids": {"type": "array", "items": {"type": "string"}},
+    "diagnostics": {"type": "array", "items": {"type": "string"}},
+    "allowed_actions": {
+      "type": "array",
+      "items": {"enum": ["continue_diagnostic", "edit", "select", "rerun", "return", "stop"]}
+    },
+    "resolution": {"type": "string"},
+    "resolved_by": {"type": "string"},
+    "resolution_note": {"type": "string"},
+    "created_at": {"type": "string"},
+    "resolved_at": {"type": "string"}
+  },
+  "additionalProperties": false
+}

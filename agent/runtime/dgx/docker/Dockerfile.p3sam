@@ -1,0 +1,75 @@
+FROM nvidia/cuda:13.0.0-devel-ubuntu24.04 AS cuda-devel
+
+FROM vllm/vllm-openai:latest
+
+USER root
+# P3-SAM's official chamfer3D setup.py needs nvcc; retain the full matching
+# toolkit while using the system-compatible PyTorch/CUDA versions allowed by its README.
+COPY --from=cuda-devel /usr/local/cuda-13.0/ /usr/local/cuda-13.0/
+ENV CUMM_CUDA_ARCH_LIST=12.1 \
+    TORCH_CUDA_ARCH_LIST=12.1
+COPY vendor/sonata /opt/sonata
+COPY vendor/Hunyuan3D-Part /opt/Hunyuan3D-Part
+RUN ln -sf libnvrtc.so.13 /usr/local/cuda/lib64/libnvrtc.so \
+    && ln -sf libnvrtc-builtins.so.13.0 /usr/local/cuda/lib64/libnvrtc-builtins.so \
+    && sed -i 's|http://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ubuntu-ports|g' /etc/apt/sources.list \
+    && apt-get -o Acquire::Retries=3 update \
+    && apt-get install -y --no-install-recommends git build-essential \
+    && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ \
+       addict easydict fpsample gradio huggingface_hub numba omegaconf pccm==0.4.16 \
+       scikit-learn safetensors timm trimesh viser
+RUN test "$(git -C /opt/sonata rev-parse HEAD)" = 18c09ff8d713494f78a8213792262b910977a65d \
+    && cd /opt/sonata \
+    && python3 setup.py install
+RUN for attempt in 1 2 3; do \
+      git -c http.proxy= -c https.proxy= -c http.version=HTTP/1.1 clone --depth 1 --branch v0.7.11 \
+        https://github.com/FindDefinition/cumm.git /opt/cumm && break; \
+      rm -rf /opt/cumm; sleep 2; \
+    done \
+    && test -d /opt/cumm/.git \
+    && git -C /opt/cumm checkout b8d83b6511b70746d04485d0d2ec00896b735430 \
+    && sed -i "s/'8.6', '8.9', '9.0'/'8.6', '8.9', '9.0', '12.1'/" /opt/cumm/cumm/common.py \
+    && sed -i '1a# Modified by LowPoly: added NVIDIA GB10 compute capability 12.1.' /opt/cumm/cumm/common.py \
+    && pip install --no-cache-dir --no-build-isolation -e /opt/cumm
+RUN for attempt in 1 2 3; do \
+      git -c http.proxy= -c https.proxy= -c http.version=HTTP/1.1 clone --depth 1 --branch v2.3.8 \
+        https://github.com/traveller59/spconv.git /opt/spconv && break; \
+      rm -rf /opt/spconv; sleep 2; \
+    done \
+    && test -d /opt/spconv/.git \
+    && git -C /opt/spconv checkout 263d6b47425ef843c82f997b12d8b714013d216c \
+    && pip install --no-cache-dir --no-build-isolation -e /opt/spconv
+RUN ln -sf libcublasLt.so.13 /usr/local/cuda/lib64/libcublasLt.so \
+    && sed -i 's/load_library=False,/load_library=False, std="c++17",/' /opt/spconv/spconv/build.py \
+    && sed -i '1a# Modified by LowPoly: selected C++17 for the NVIDIA GB10 build.' /opt/spconv/spconv/build.py \
+    && python3 -c 'import spconv.pytorch'
+# PyG does not publish a CUDA wheel for this ARM64/PyTorch/CUDA combination.
+# Build the official 2.1.2 source with CUDA forced on; otherwise pip silently
+# produces a CPU-only extension that imports but fails inside Sonata.
+RUN for attempt in 1 2 3; do \
+      git -c http.proxy= -c https.proxy= -c http.version=HTTP/1.1 clone --depth 1 --branch 2.1.2 \
+        https://github.com/rusty1s/pytorch_scatter.git /opt/pytorch_scatter && break; \
+      rm -rf /opt/pytorch_scatter; sleep 2; \
+    done \
+    && test "$(git -C /opt/pytorch_scatter rev-parse HEAD)" = 140d3ad677aae615767412873b90982cbf97d35d \
+    && FORCE_CUDA=1 MAX_JOBS=1 pip install --no-cache-dir --no-build-isolation -e /opt/pytorch_scatter \
+    && test -n "$(find /opt/pytorch_scatter -name '*_cuda.so' -print -quit)" \
+    && python3 -c 'import torch_scatter'
+# Sonata documents FlashAttention as optional, but the published sonata.pth used
+# by P3-SAM enables it in the checkpoint config, so real checkpoint loading needs it.
+RUN test "$(git -C /opt/Hunyuan3D-Part rev-parse HEAD)" = e96be065375438962375b55326416291342958a7 \
+    && sed -i '/ckpt.*enable_flash.*False/s/# //' \
+         /opt/Hunyuan3D-Part/XPart/partgen/models/sonata/model.py \
+    && sed -i '1a# Modified by LowPoly: enabled the checkpoint-defined FlashAttention setting.' \
+         /opt/Hunyuan3D-Part/XPart/partgen/models/sonata/model.py \
+    && cd /opt/Hunyuan3D-Part/P3-SAM/utils/chamfer3D \
+    && python3 setup.py install \
+    && cd /opt/Hunyuan3D-Part/P3-SAM \
+    && PYTHONPATH=/opt/Hunyuan3D-Part/P3-SAM python3 -c 'import sonata, model, chamfer_3D; print("official Sonata/P3-SAM install: PASS")'
+
+WORKDIR /workspace/low-poly
+ENV PYTHONUNBUFFERED=1 \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1
+ENTRYPOINT []

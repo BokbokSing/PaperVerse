@@ -1,0 +1,106 @@
+<article
+  cdkDrag
+  class="sticky-note sticky-note--{{ note().color }}"
+  [class.sticky-note--highlighted]="note().highlightedAt"
+  [class.sticky-note--editing]="editing()"
+  [class.sticky-note--selected]="isSelected()"
+  [cdkDragBoundary]="boundaryElement()"
+  [cdkDragDisabled]="editing() !== null"
+  [cdkDragFreeDragPosition]="dragPosition()"
+  [style.z-index]="note().zIndex"
+  [attr.data-note-id]="note().id"
+  [attr.data-note-kind]="note().kind"
+  [attr.data-note-source]="note().source"
+  (pointerdown)="selectNote($event)"
+  (cdkDragStarted)="handleDragStarted()"
+  (cdkDragEnded)="handleDragEnd($event)"
+  (focusout)="handleFocusOut()"
+  (animationend)="handleAnimationEnd($event)"
+>
+  <header>
+    @if (editing(); as editState) {
+      @if (note().kind === 'custom') {
+        <input
+          #titleEditor
+          class="sticky-note__title-editor"
+          type="text"
+          maxlength="80"
+          aria-label="编辑自定义便利贴标题"
+          placeholder="便利贴标题"
+          [value]="editState.title"
+          (input)="updateTitleDraft($event)"
+          (keydown)="handleEditorKeydown($event)"
+        />
+      } @else {
+        <h3>{{ note().title }}</h3>
+      }
+    } @else {
+      <h3>{{ note().title }}</h3>
+    }
+
+    @if (note().kind === 'custom') {
+      <pv-icon-button
+        class="sticky-note__delete"
+        size="sm"
+        variant="ghost"
+        [icon]="deleteIcon"
+        [label]="'删除' + (note().title || '空白便利贴')"
+        (pointerdown)="$event.stopPropagation()"
+        (activated)="deleteNote($event)"
+      />
+    }
+  </header>
+
+  @if (editing(); as editState) {
+    <textarea
+      #editor
+      maxlength="2000"
+      [attr.aria-label]="
+        note().kind === 'custom'
+          ? '编辑' + (note().title || '自定义便利贴') + '正文'
+          : '编辑' + note().title
+      "
+      [attr.placeholder]="note().kind === 'custom' ? '写下内容…' : null"
+      [value]="editState.content"
+      (input)="updateDraft($event)"
+      (blur)="note().kind !== 'custom' ? finishEditing() : null"
+      (keydown)="handleEditorKeydown($event)"
+    ></textarea>
+  } @else {
+    <div
+      #content
+      class="sticky-note__content"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="'编辑' + (note().title || '自定义便利贴')"
+      (dblclick)="startEditing($event)"
+      (keydown)="handleContentKeydown($event)"
+    >
+      <p>{{ note().content }}</p>
+    </div>
+  }
+
+  @if (note().suggestedContent) {
+    <footer aria-live="polite">
+      <span><ng-icon [svg]="sparklesIcon" size="13" aria-hidden="true" />AI 有更新</span>
+      <div>
+        <button
+          type="button"
+          [attr.aria-label]="'应用 ' + note().title + ' 的 AI 更新'"
+          (click)="emitAction(suggestionApplied)"
+        >
+          <ng-icon [svg]="applyIcon" size="13" aria-hidden="true" />
+          <span>应用</span>
+        </button>
+        <button
+          type="button"
+          [attr.aria-label]="'保留 ' + note().title + ' 的我的版本'"
+          (click)="emitAction(suggestionKept)"
+        >
+          <ng-icon [svg]="keepIcon" size="13" aria-hidden="true" />
+          <span>保留</span>
+        </button>
+      </div>
+    </footer>
+  }
+</article>

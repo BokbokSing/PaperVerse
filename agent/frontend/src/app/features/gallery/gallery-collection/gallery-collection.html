@@ -1,0 +1,85 @@
+<section class="gallery-collection" aria-label="作品纸箱">
+  <div class="gallery-collection__box">
+    <img
+      class="gallery-collection__background"
+      src="/assets/images/landing/mockup-phone-bg.jpg"
+      alt="打开的纸箱内部"
+    />
+
+    @for (item of displayItems(); track item.id) {
+      <div
+        class="gallery-collection__item"
+        [style.left.%]="item.galleryPlacement.x"
+        [style.top.%]="item.galleryPlacement.y"
+        [style.width.%]="item.galleryPlacement.width"
+        [style.--gallery-layer]="item.galleryPlacement.layer"
+        [style.--gallery-rotation]="item.galleryPlacement.rotation + 'deg'"
+        [attr.data-display-id]="item.id"
+      >
+        <img [src]="item.image" [alt]="item.alt" draggable="false" />
+      </div>
+    }
+
+    <section class="gallery-collection__works" aria-label="按创建时间排序的作品">
+      <header>
+        <strong>作品纸箱</strong>
+        <span>最近创建在前 · {{ artifacts().length }} 件可查看作品</span>
+      </header>
+      <div class="gallery-collection__grid" role="list">
+        @for (artifact of artifacts(); track artifact.id; let rank = $index) {
+          @if (artifact.isInteractive) {
+            <button
+              class="gallery-collection__artifact gallery-collection__artifact--interactive"
+              type="button"
+              role="listitem"
+              [attr.data-artifact-id]="artifact.id"
+              [attr.data-artifact-unread]="artifact.isUnread"
+              [attr.aria-label]="'第' + (rank + 1) + '件，打开' + artifact.title + '作品详情'"
+              (click)="openArtifact(artifact.id, $event)"
+            >
+              <span class="gallery-collection__rank">{{ rank + 1 }}</span>
+              @if (artifact.modelUrl; as modelUrl) {
+                <pv-glb-thumbnail
+                  [modelUrl]="modelUrl"
+                  [fallbackUrl]="artifact.thumbnail"
+                  [alt]="artifact.title"
+                />
+              } @else {
+                <img
+                  class="gallery-collection__craft"
+                  [src]="artifact.thumbnail"
+                  [alt]="artifact.title"
+                />
+              }
+              <span class="gallery-collection__title">{{ artifact.title }}</span>
+            </button>
+          } @else {
+            <div
+              class="gallery-collection__artifact"
+              role="listitem"
+              [attr.data-artifact-id]="artifact.id"
+            >
+              <span class="gallery-collection__rank">{{ rank + 1 }}</span>
+              @if (artifact.modelUrl; as modelUrl) {
+                <pv-glb-thumbnail
+                  [modelUrl]="modelUrl"
+                  [fallbackUrl]="artifact.thumbnail"
+                  [alt]="artifact.title"
+                />
+              } @else {
+                <img
+                  class="gallery-collection__craft"
+                  [src]="artifact.thumbnail"
+                  [alt]="artifact.title"
+                />
+              }
+              <span class="gallery-collection__title">{{ artifact.title }}</span>
+            </div>
+          }
+        } @empty {
+          <p class="gallery-collection__empty">完成制作后，可查看的模型和图纸会出现在这里。</p>
+        }
+      </div>
+    </section>
+  </div>
+</section>

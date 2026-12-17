@@ -1,0 +1,45 @@
+<nav class="tool-switcher" aria-label="工作台工具">
+  <button
+    type="button"
+    [class.tool-switcher__button--active]="activeTool() === 'desktop'"
+    [attr.aria-current]="activeTool() === 'desktop' ? 'page' : null"
+    (click)="toolSelected.emit('desktop')"
+  >
+    <span class="tool-switcher__visual tool-switcher__visual--desktop" aria-hidden="true">
+      <img src="/assets/images/shell/toolbar-desktop.jpg" alt="" />
+    </span>
+    <strong>创作桌面</strong>
+  </button>
+
+  <button
+    type="button"
+    [class.tool-switcher__button--active]="activeTool() === 'tablet'"
+    [attr.aria-current]="activeTool() === 'tablet' ? 'page' : null"
+    (click)="toolSelected.emit('tablet')"
+  >
+    <span class="tool-switcher__visual tool-switcher__visual--tablet" aria-hidden="true">
+      <img src="/assets/images/shell/toolbar-tablet.svg" alt="" />
+    </span>
+    <strong>平板电脑</strong>
+    @if (notifications().hasStatusUpdate) {
+      <span class="tool-switcher__notice" aria-label="有新的工坊状态"></span>
+    }
+  </button>
+
+  <button
+    type="button"
+    [class.tool-switcher__button--active]="activeTool() === 'gallery'"
+    [attr.aria-current]="activeTool() === 'gallery' ? 'page' : null"
+    (click)="toolSelected.emit('gallery')"
+  >
+    <span class="tool-switcher__visual tool-switcher__visual--gallery" aria-hidden="true">
+      <img src="/assets/images/shell/toolbar-craft-box.jpg" alt="" />
+    </span>
+    <strong>作品纸箱</strong>
+    @if (notifications().unreadCount > 0) {
+      <span class="tool-switcher__count" aria-label="新增作品">
+        +{{ notifications().unreadCount }}
+      </span>
+    }
+  </button>
+</nav>

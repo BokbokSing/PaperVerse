@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.angular/
+.next/
+.vite/
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+blob-report/
+*.log

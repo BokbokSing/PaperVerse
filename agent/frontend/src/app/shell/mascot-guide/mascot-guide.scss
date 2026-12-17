@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.mascot {
+  position: relative;
+  height: 100%;
+  min-height: 190px;
+}
+
+.mascot__bubble {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: min(268px, calc(100% - 16px));
+  height: 190px;
+  pointer-events: none;
+}
+
+.mascot__bubble img {
+  width: 100%;
+  height: 100%;
+}
+
+.mascot__bubble p {
+  position: absolute;
+  inset: 32px 34px 46px 32px;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--pv-color-brand-800);
+  font-size: clamp(12px, 0.82vw, var(--pv-font-size-md));
+  font-weight: var(--pv-font-weight-semibold);
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  animation: mascot-copy-in 180ms ease-out;
+}
+
+.mascot__character {
+  position: absolute;
+  top: 20px;
+  right: 41px;
+  width: 182px;
+  height: 190px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascot__sprite {
+  display: block;
+  width: 176px;
+  height: 190px;
+  margin-inline: auto;
+  background-image: url('/assets/animations/mascot/xiaobai/spritesheet.png');
+  background-repeat: no-repeat;
+  background-position: calc(var(--frame-column) * 100% / 7) calc(var(--frame-row) * 100% / 11);
+  background-size: 800% 1200%;
+  filter: drop-shadow(0 7px 7px rgb(8 24 20 / 20%));
+  transform-origin: 50% 84%;
+  transition: transform 150ms ease-out;
+}
+
+.mascot__character:not([data-sleeping='true']):hover .mascot__sprite,
+.mascot__character:not([data-sleeping='true']):focus-visible .mascot__sprite {
+  transform: translateY(-2px) rotate(-0.6deg);
+}
+
+.mascot__character:not([data-hiding='true']):active .mascot__sprite {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 60ms;
+}
+
+.mascot__character:focus-visible {
+  box-shadow: 0 0 0 3px rgb(239 197 101 / 82%);
+}
+
+@keyframes mascot-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1450px) {
+  .mascot__character {
+    right: 20px;
+    width: 160px;
+    height: 176px;
+  }
+
+  .mascot__sprite {
+    width: 160px;
+    height: 173px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot__bubble p {
+    animation: none;
+  }
+
+  .mascot__sprite {
+    transition: none;
+  }
+}

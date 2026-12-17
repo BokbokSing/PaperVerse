@@ -1,0 +1,9 @@
+<span
+  class="status-badge status-badge--{{ tone() }}"
+  [class.status-badge--animated]="animated()"
+  role="status"
+  [attr.aria-label]="label()"
+>
+  <span class="status-badge__dot" aria-hidden="true"></span>
+  <span class="status-badge__label">{{ label() }}</span>
+</span>

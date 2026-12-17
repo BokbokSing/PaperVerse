@@ -1,0 +1,69 @@
+@use '../../../../styles/mixins' as mixins;
+
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.status-badge {
+  display: inline-grid;
+  grid-template-columns: 7px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  max-width: 180px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--pv-color-border);
+  border-radius: var(--pv-radius-round);
+  background: var(--pv-color-surface-subtle);
+  color: var(--pv-color-text-muted);
+  font-size: var(--pv-font-size-xs);
+  font-weight: var(--pv-font-weight-semibold);
+  line-height: 1;
+}
+
+.status-badge__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--pv-radius-round);
+  background: currentcolor;
+}
+
+.status-badge__label {
+  @include mixins.truncate;
+}
+
+.status-badge--queued {
+  border-color: var(--pv-color-status-queued-border);
+  background: var(--pv-color-status-queued-surface);
+  color: var(--pv-color-status-queued-text);
+}
+
+.status-badge--working {
+  border-color: var(--pv-color-status-working-border);
+  background: var(--pv-color-brand-100);
+  color: var(--pv-color-brand-800);
+}
+
+.status-badge--complete {
+  border-color: var(--pv-color-status-complete-border);
+  background: var(--pv-color-status-complete-surface);
+  color: var(--pv-color-success);
+}
+
+.status-badge--attention {
+  border-color: var(--pv-color-status-attention-border);
+  background: var(--pv-color-accent-100);
+  color: var(--pv-color-accent-700);
+}
+
+.status-badge--error {
+  border-color: var(--pv-color-status-error-border);
+  background: var(--pv-color-status-error-surface);
+  color: var(--pv-color-danger);
+}
+
+.status-badge--animated .status-badge__dot {
+  animation: pv-status-pulse 1.4s var(--pv-ease-standard) 2;
+}

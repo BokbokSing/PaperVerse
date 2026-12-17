@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "dataset": "house_papercraft_rag_kb_v1",
+  "source_scope": "project_source",
+  "mount_path": "/opt/house-v22/kb",
+  "mode": "read_only",
+  "required_files": [
+    "case_records.jsonl",
+    "page_records.jsonl",
+    "pdf_records.jsonl",
+    "template_taxonomy.json",
+    "part_graph_candidates_v1/case_part_graph_summary.jsonl",
+    "part_graph_candidates_v1/page_part_graph_candidates.jsonl",
+    "visual_extraction_v1/visual_page_features.jsonl"
+  ],
+  "forbidden_runtime_files": [
+    "config/roboflow.env",
+    "raw_pdf",
+    "downloaded_page_html"
+  ]
+}

@@ -1,0 +1,19 @@
+FROM agentd-lowpoly-p3sam:latest
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libx11-6 libgl1 libopengl0 libglu1-mesa libxrender1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Keep the GB10-compatible Torch/CUDA stack supplied by the P3-SAM base image.
+# PartField's pure-Python and binary geometry dependencies are added without
+# replacing torch, torchvision, torchaudio, or torch-scatter.
+RUN python3 -m pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ \
+      "lightning==2.2.*" h5py yacs scikit-image mesh2sdf tetgen pymeshlab \
+      plyfile vtk scipy pillow huggingface_hub \
+    && python3 -c 'import torch, torch_scatter, lightning, h5py, yacs, trimesh, skimage, mesh2sdf, tetgen, pymeshlab, plyfile, vtk; print("PartField runtime imports: PASS", torch.__version__)'
+
+WORKDIR /workspace/low-poly

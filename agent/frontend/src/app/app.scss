@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  min-width: 100%;
+  min-height: 100dvh;
+}
+
+.tool-stage {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+}
+
+.tool-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tool-layer--desktop {
+  z-index: 0;
+}
+
+.tool-layer--object {
+  z-index: 1;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.tool-layer--entering {
+  animation: pv-tool-enter var(--pv-motion-tool-enter) var(--pv-ease-enter) both;
+}
+
+.tool-layer--entering.tool-layer--handoff {
+  animation-delay: var(--pv-motion-tool-pause);
+}
+
+.tool-layer--exiting {
+  animation: pv-tool-exit var(--pv-motion-tool-exit) var(--pv-ease-exit) both;
+}
+
+@keyframes pv-tool-enter {
+  from {
+    transform: translateY(calc(100% + 72px)) scale(0.985);
+  }
+
+  82% {
+    transform: translateY(-5px) scale(1);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pv-tool-exit {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(100% + 72px)) scale(0.99);
+  }
+}
+
+.tool-empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-content: center;
+  gap: 8px;
+  border: 1px solid var(--pv-color-glass-border);
+  border-radius: var(--pv-radius-panel);
+  background: color-mix(in srgb, var(--pv-color-brand-900) 68%, transparent);
+  color: var(--pv-color-text-on-dark);
+  text-align: center;
+}
+
+.tool-empty span {
+  color: color-mix(in srgb, var(--pv-color-text-on-dark) 70%, transparent);
+  font-size: var(--pv-font-size-sm);
+}
+
+.app-toast {
+  position: fixed;
+  z-index: var(--pv-z-tooltip);
+  right: 24px;
+  bottom: 24px;
+  pointer-events: none;
+}

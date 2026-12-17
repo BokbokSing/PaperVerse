@@ -1,0 +1,6 @@
+<canvas #canvas aria-label="可旋转的真实 3D 模型"></canvas>
+@if (status() === 'loading') {
+  <p>正在加载 3D 模型…</p>
+} @else if (status() === 'failed') {
+  <p>3D 预览加载失败，可使用上方按钮下载模型。</p>
+}

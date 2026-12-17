@@ -1,0 +1,19 @@
+[project]
+name = "lowpoly-dgx-worker"
+version = "0.1.0"
+description = "Authenticated asynchronous domain Orchestrator and isolated model Provider API shell"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+lowpoly-dgx-worker = "lowpoly_dgx_worker.server:main"
+
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

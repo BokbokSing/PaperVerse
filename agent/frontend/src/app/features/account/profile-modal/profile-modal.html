@@ -1,0 +1,39 @@
+<article class="profile-modal">
+  <header>
+    <h1>个人中心 <span>Profile</span></h1>
+    <pv-icon-button
+      label="关闭个人中心"
+      tooltip=""
+      [icon]="closeIcon"
+      (activated)="closeRequested.emit()"
+    />
+  </header>
+
+  <section class="profile-modal__identity" aria-label="用户资料摘要">
+    <img [src]="user().avatar" [alt]="user().username + ' 的头像'" />
+    <div>
+      <strong>{{ user().username }}</strong>
+      <span>{{ user().email }}</span>
+    </div>
+    <button type="button" (click)="editRequested.emit()">
+      <ng-icon [svg]="editIcon" size="16" aria-hidden="true" />
+      编辑资料
+    </button>
+  </section>
+
+  <section class="profile-modal__stat" aria-label="作品统计">
+    <strong>{{ user().artifactCount }}</strong>
+    <span>作品数量</span>
+  </section>
+
+  <section class="profile-modal__fields" aria-label="用户资料字段">
+    <label>
+      <span>用户名</span>
+      <input type="text" readonly [value]="user().username" />
+    </label>
+    <label>
+      <span>邮箱地址</span>
+      <input type="email" readonly [value]="user().email" />
+    </label>
+  </section>
+</article>

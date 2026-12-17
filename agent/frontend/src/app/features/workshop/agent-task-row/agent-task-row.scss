@@ -1,0 +1,106 @@
+.agent-task {
+  display: grid;
+  padding: 12px 14px;
+  border: 1px solid var(--pv-color-border);
+  border-radius: var(--pv-radius-sm);
+  background: var(--pv-color-surface);
+  cursor: pointer;
+  gap: 8px;
+  transition:
+    border-color var(--pv-motion-fast) var(--pv-ease-standard),
+    box-shadow var(--pv-motion-fast) var(--pv-ease-standard),
+    transform var(--pv-motion-fast) var(--pv-ease-standard);
+}
+
+.agent-task:hover,
+.agent-task:focus-visible,
+.agent-task--highlighted {
+  transform: translateY(-1px);
+  border-color: var(--pv-color-brand-600);
+  outline: none;
+  box-shadow: 0 5px 12px rgb(20 75 62 / 12%);
+}
+
+.agent-task:focus-visible {
+  box-shadow:
+    var(--pv-focus-ring),
+    0 5px 12px rgb(20 75 62 / 12%);
+}
+
+.agent-task header,
+.agent-task header > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.agent-task header {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.agent-task header > div {
+  gap: 7px;
+}
+
+.agent-task header strong {
+  overflow: hidden;
+  color: var(--pv-color-brand-800);
+  font-size: var(--pv-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-task header > span {
+  flex: 0 0 auto;
+  color: var(--pv-color-brand-700);
+  font-size: var(--pv-font-size-xs);
+  font-weight: var(--pv-font-weight-semibold);
+}
+
+.agent-task__status {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: var(--pv-radius-round);
+  background: var(--pv-color-surface-muted);
+  color: var(--pv-color-text-muted);
+  font-size: 0.625rem;
+}
+
+.agent-task__status i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--pv-radius-round);
+  background: currentcolor;
+}
+
+.agent-task--complete .agent-task__status {
+  background: var(--pv-color-status-complete-surface);
+  color: var(--pv-color-success);
+}
+
+.agent-task--working .agent-task__status {
+  background: var(--pv-color-brand-100);
+  color: var(--pv-color-success);
+}
+
+.agent-task--blocked .agent-task__status {
+  background: var(--pv-color-status-error-surface);
+  color: var(--pv-color-danger);
+}
+
+.agent-task--working .agent-task__status i {
+  animation: pv-status-pulse var(--pv-motion-slow) var(--pv-ease-standard) 2;
+}
+
+.agent-task p {
+  overflow: hidden;
+  margin: 0;
+  color: var(--pv-color-text-muted);
+  font-size: var(--pv-font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,3 @@
+<img [src]="snapshotUrl() || fallbackUrl()" [alt]="alt()" />
+<canvas #canvas aria-hidden="true"></canvas>
+@if (!snapshotUrl() && !failed()) { <span>正在生成模型封面…</span> }

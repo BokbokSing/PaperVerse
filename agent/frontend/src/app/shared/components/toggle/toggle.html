@@ -1,0 +1,14 @@
+<button
+  class="toggle"
+  type="button"
+  role="switch"
+  [class.toggle--checked]="checked()"
+  [attr.aria-label]="label()"
+  [attr.aria-checked]="checked()"
+  [disabled]="disabled()"
+  (click)="toggle()"
+>
+  <span class="toggle__track" aria-hidden="true">
+    <span class="toggle__thumb"></span>
+  </span>
+</button>

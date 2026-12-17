@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/schemas/execution_dag.v1.json",
+  "title": "agentd Execution DAG V1",
+  "type": "object",
+  "required": ["schema_version", "dag_id", "plan_id", "plan_sha256", "status", "attempt", "execution_authority", "trace_id", "nodes", "resource_leases"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "dag_id": {"type": "string", "minLength": 1},
+    "plan_id": {"type": "string", "minLength": 1},
+    "plan_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"enum": ["queued", "running", "cancelling", "completed", "failed", "cancelled"]},
+    "attempt": {"type": "integer", "minimum": 1},
+    "revision": {"type": "integer", "minimum": 1},
+    "revisions": {"type": "array", "items": {"type": "object"}},
+    "execution_authority": {"const": "agentd"},
+    "trace_id": {"type": "string", "minLength": 1},
+    "cancel_requested": {"type": "boolean"},
+    "nodes": {"type": "array", "items": {"type": "object"}},
+    "resource_leases": {"type": "array", "items": {"$ref": "resource_lease.v1.json"}},
+    "error": {"type": ["object", "null"]},
+    "created_at": {"type": "number"},
+    "updated_at": {"type": "number"},
+    "finished_at": {"type": ["number", "null"]}
+  }
+}

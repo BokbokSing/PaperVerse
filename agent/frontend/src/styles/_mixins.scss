@@ -1,0 +1,31 @@
+@mixin focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--pv-focus-ring);
+}
+
+@mixin panel-surface {
+  border: 1px solid var(--pv-color-border);
+  border-radius: var(--pv-radius-panel);
+  background: var(--pv-color-surface);
+  box-shadow: var(--pv-shadow-panel);
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/user_decision.v1.json",
+  "title": "UserDecision V1",
+  "type": "object",
+  "required": ["action", "stage"],
+  "properties": {
+    "action": {"enum": ["approve", "continue_diagnostic", "edit", "select", "rerun", "return", "stop"]},
+    "stage": {"type": "string"},
+    "target_stage": {"type": "string"},
+    "constraints": {"type": "object"},
+    "selected_candidate": {},
+    "note": {"type": "string"},
+    "review_id": {"type": "string"},
+    "idempotency_key": {"type": "string"}
+  },
+  "additionalProperties": false
+}

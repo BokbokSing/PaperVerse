@@ -1,0 +1,79 @@
+<aside class="sidebar" aria-label="创作记录">
+  <header class="sidebar__brand">
+    <strong>Paperverse</strong>
+    <span>纸宇宙</span>
+  </header>
+
+  <div class="sidebar__heading">
+    <ng-icon [svg]="menuIcon" size="22" aria-hidden="true" />
+    <h2>创作记录</h2>
+    <button type="button" aria-label="新建项目" (click)="newProject.emit()">
+      <ng-icon [svg]="addIcon" size="24" aria-hidden="true" />
+    </button>
+  </div>
+
+  <label class="sidebar__search">
+    <span class="pv-sr-only">搜索创作记录</span>
+    <input
+      type="search"
+      placeholder="搜索"
+      autocomplete="off"
+      [value]="query()"
+      (input)="updateQuery($event)"
+    />
+    <ng-icon [svg]="searchIcon" size="18" aria-hidden="true" />
+  </label>
+
+  <nav class="sidebar__records" aria-label="项目会话">
+    @if (loading() && sessions().length === 0) {
+      <p class="sidebar__empty">正在加载创作记录…</p>
+    } @else if (sessions().length === 0) {
+      <p class="sidebar__empty">暂无创作记录</p>
+    } @else if (filteredSessions().length === 0) {
+      <p class="sidebar__empty">没有匹配的创作记录</p>
+    } @else {
+      <p class="sidebar__records-label">便签纸记录</p>
+      @for (session of filteredSessions(); track session.id) {
+        <button
+          class="sidebar__record"
+          type="button"
+          [class.sidebar__record--active]="session.id === activeSessionId()"
+          [attr.aria-current]="session.id === activeSessionId() ? 'page' : null"
+          [attr.aria-label]="session.title + '，' + statusLabel(session.status)"
+          (click)="sessionSelected.emit(session.id)"
+        >
+          <span>{{ session.title }}</span>
+          <ng-icon
+            class="sidebar__status sidebar__status--{{ session.status }}"
+            [class.sidebar__status--spinning]="session.status === 'analyzing'"
+            [svg]="statusIcon(session.status)"
+            size="18"
+            aria-hidden="true"
+          />
+          <small>{{ statusLabel(session.status) }}</small>
+        </button>
+      }
+    }
+  </nav>
+
+  @if (userMenuOpen()) {
+    <pv-user-dropdown (actionSelected)="userMenuAction.emit($event)" />
+  }
+
+  <button
+    #userMenuTrigger
+    class="sidebar__user"
+    type="button"
+    [attr.aria-label]="userMenuOpen() ? '关闭用户菜单' : '打开用户菜单'"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="userMenuOpen()"
+    (click)="userMenuRequested.emit(userMenuTrigger)"
+  >
+    <img src="/assets/images/shell/profile-avatar.png" alt="" />
+    <span>
+      <strong>{{ user()?.username ?? 'fiberball' }}</strong>
+      <small>{{ userHandle() }}</small>
+    </span>
+    <ng-icon [svg]="userMenuIcon()" size="20" aria-hidden="true" />
+  </button>
+</aside>

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/visual_evidence.v1.json",
+  "title": "VisualEvidence V1",
+  "type": "object",
+  "required": ["viewer", "artifact_ids"],
+  "properties": {
+    "viewer": {"enum": ["image", "video", "model3d", "document", "text", "comparison", "assembly"]},
+    "artifact_ids": {"type": "array", "items": {"type": "string"}},
+    "comparison_mode": {"type": "string"},
+    "camera": {"type": "object"},
+    "highlighted_part_ids": {"type": "array", "items": {"type": "string"}},
+    "highlighted_face_ids": {"type": "array", "items": {"type": "integer"}},
+    "highlighted_edge_ids": {"type": "array", "items": {"type": "string"}},
+    "overlay_opacity": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/agent_capabilities.v1.json",
+  "title": "Hermes Agent Capabilities V1",
+  "type": "object",
+  "required": ["schema_version", "role", "agent_id", "registration_mode", "toolset_sha256", "tools"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "role": {"const": "hermes_agent"},
+    "agent_id": {"type": "string", "minLength": 1},
+    "registration_mode": {"enum": ["exact_tools", "gateway_dynamic"]},
+    "native": {"type": "object"},
+    "mcp_server": {"type": "string"},
+    "mcp_tools": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "toolset_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "version", "available"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "version": {"type": "string", "minLength": 1},
+          "available": {"type": "boolean"},
+          "diagnostics": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "diagnostics": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}

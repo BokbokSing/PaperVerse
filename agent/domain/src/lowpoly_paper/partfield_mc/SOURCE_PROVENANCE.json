@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "component": "partfield_mc_pipeline",
+  "relationship": "project_source",
+  "integrated_path": "agent/domain/src/lowpoly_paper/partfield_mc",
+  "ownership_scope": [
+    "PartField invocation adapter",
+    "cuboid fitting and overlap handling",
+    "texture transfer",
+    "OBJ and GLB exporters",
+    "LowPoly ToolJob integration"
+  ],
+  "excluded_third_party_materials": [
+    "NVIDIA PartField source code",
+    "NVIDIA PartField model weights"
+  ],
+  "third_party_runtime": {
+    "name": "NVIDIA PartField",
+    "repository": "https://github.com/nv-tlabs/PartField",
+    "revision": "373025dbd283bb44cc4a6dc78c99994dbc91de32",
+    "license": "NVIDIA License; non-commercial research and educational use only",
+    "checkpoint": {
+      "source": "https://huggingface.co/mikaelaangel/partfield-ckpt",
+      "revision": "90b9b1e08b6a12fdcb6ee26b4854a26235e1765f",
+      "file": "model_objaverse.ckpt",
+      "sha256": "463efc8a3afd3913142aa025e0125c00f16ef452b8de6a132ebe32bbe7877ee4"
+    },
+    "distribution_policy": "Fetched from official sources during asset initialization; not stored in this repository"
+  }
+}

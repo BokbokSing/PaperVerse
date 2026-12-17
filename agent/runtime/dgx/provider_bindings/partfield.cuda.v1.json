@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "partfield",
+  "tools": [
+    {
+      "name": "segment.partfield",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_PARTFIELD_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_partfield_segment.py",
+      "required_paths": ["/opt/PartField/partfield_inference.py", "/opt/PartField/run_part_clustering.py", "/opt/PartField/configs/final/demo.yaml", "/opt/PartField/model/model_objaverse.ckpt"],
+      "required_python_paths": ["agent/domain", "/opt/PartField"],
+      "required_python_modules": ["src.lowpoly_paper.partfield_mc.pipeline", "partfield"],
+      "path_fields": ["inputs.mesh"],
+      "argv": ["--input-mesh", "${inputs.mesh}", "--output-dir", "${job.output_dir}", "--partfield-repo", "/opt/PartField", "--checkpoint", "/opt/PartField/model/model_objaverse.ckpt", "--clusters", "${parameters.clusters|10}", "--clustering", "${parameters.clustering|agglo}", "--adjacency", "${parameters.adjacency|mst}", "--n-point-per-face", "${parameters.n_point_per_face|200}", "--n-sample-each", "${parameters.n_sample_each|3000}", "--preprocess-mesh", "${parameters.preprocess_mesh|false}", "--up-axis", "${parameters.up_axis|y}", "--force", "${parameters.force|false}"]
+    },
+    {
+      "name": "abstract.partfield_mc",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_PARTFIELD_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_partfield_mc_tool.py",
+      "required_python_paths": ["agent/domain"],
+      "required_python_modules": ["src.lowpoly_paper.partfield_mc.pipeline"],
+      "path_fields": ["inputs.source_mesh", "inputs.normalized_mesh", "inputs.labels"],
+      "argv": ["--source-mesh", "${inputs.source_mesh}", "--output-dir", "${job.output_dir}", "--clusters", "${parameters.clusters|10}", "--fit-mode", "${parameters.fit_mode|aabb}", "--grid-divisions", "${parameters.grid_divisions|32}", "--category", "${parameters.category|generic}", "--face-resolution", "${parameters.face_resolution|64}", "--surface-samples", "${parameters.surface_samples|300000}", "--palette-size", "${parameters.palette_size|0}", "--up-axis", "${parameters.up_axis|y}", "--resolve-overlaps", "${parameters.resolve_overlaps|false}", "--part-gap-ratio", "${parameters.part_gap_ratio|0.0}"],
+      "optional_argv": [
+        {"flag": "--normalized-mesh", "value": "inputs.normalized_mesh"},
+        {"flag": "--labels", "value": "inputs.labels"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "version": "v1",
+  "intents": [
+    {
+      "id": "sculptural_volume",
+      "display_name": "Sculptural volume model",
+      "purpose": "Recognizable 3D display object with low-poly or panelized volume.",
+      "compatible_pattern_families": ["spherical_panel", "organic_panel", "polyhedral_panel"],
+      "allowed_primitives": ["oval_polyhedron", "dome", "cone", "truncated_cone", "prism", "leaf_plate", "strip"],
+      "required_unfold_templates": ["gore_panels", "facet_fan", "sector_shell", "cap_ring", "slot_insert", "flat_detail"],
+      "connector_requirements": ["body_closure", "detail_attachment", "final_closure_access"],
+      "manual_requirements": ["pre_curve_or_prefold", "close_body", "attach_distinctive_parts"],
+      "product_gates": ["source_recognizable", "part_face_evidence", "standard_unfold_template", "connector_geometry_valid"]
+    },
+    {
+      "id": "block_icon",
+      "display_name": "Block icon model",
+      "purpose": "Simplified cube, cuboid, or block-character interpretation of the subject.",
+      "compatible_pattern_families": ["box_closure", "polyhedral_panel"],
+      "allowed_primitives": ["box", "prism", "flat_applique", "layer_stack"],
+      "required_unfold_templates": ["box_cross_net", "prism_net", "flat_applique", "glue_tabs"],
+      "connector_requirements": ["box_body_closure", "front_detail_layering"],
+      "manual_requirements": ["score_box_edges", "close_box_body", "attach_flat_details"],
+      "product_gates": ["iconic_features_preserved", "box_net_valid", "tab_width_cuttable", "label_clarity"]
+    },
+    {
+      "id": "container_box",
+      "display_name": "Functional container box",
+      "purpose": "Subject-themed storage, lidded package, hinged box, or window box.",
+      "compatible_pattern_families": ["box_closure"],
+      "allowed_primitives": ["box", "flat_applique", "layer_stack", "base_stand"],
+      "required_unfold_templates": ["tray_net", "lid_net", "hinge_fold", "tuck_lid", "window_cutout", "glue_tabs"],
+      "connector_requirements": ["hinge_or_lid", "closure_sequence", "usable_cavity"],
+      "manual_requirements": ["build_tray", "build_lid", "test_open_close", "attach_theme_details"],
+      "product_gates": ["usable_volume", "closure_sequence_valid", "hinge_defined", "tab_overlap_clear"]
+    },
+    {
+      "id": "flat_standee",
+      "display_name": "Flat standee or signage",
+      "purpose": "Flat or layered sign, educational display, table stand, or simple decorative object.",
+      "compatible_pattern_families": ["flat_layered", "standee_base", "box_closure"],
+      "allowed_primitives": ["flat_applique", "leaf_plate", "layer_stack", "base_stand", "strip"],
+      "required_unfold_templates": ["flat_outline", "layer_registration", "base_slot", "fold_stand", "score_line"],
+      "connector_requirements": ["slot_base", "layer_alignment", "front_back_orientation"],
+      "manual_requirements": ["cut_outline", "stack_layers", "insert_base", "verify_front_orientation"],
+      "product_gates": ["silhouette_recognizable", "base_stable", "layer_registration_clear", "orientation_marked"]
+    }
+  ]
+}

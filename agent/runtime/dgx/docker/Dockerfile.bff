@@ -1,0 +1,24 @@
+FROM node:24-slim AS frontend-build
+
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM node:24-slim
+
+USER root
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+RUN sed -i 's|http://deb.debian.org/debian|http://mirrors.aliyun.com/debian|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=3 update \
+    && apt-get install -y --no-install-recommends python3 python3-pytest ca-certificates \
+    && npx --yes playwright@1.61.1 install --with-deps chromium \
+    && chmod -R a+rX /ms-playwright \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace/low-poly
+ENV PYTHONUNBUFFERED=1
+ENV LOWPOLY_AGENT_WEB_ROOT=/opt/paperverse
+COPY --from=frontend-build /frontend/dist/paperverse-agent-frontend/browser/ /opt/paperverse/
+ENTRYPOINT []

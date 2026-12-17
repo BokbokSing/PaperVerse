@@ -1,0 +1,30 @@
+FROM vllm/vllm-openai:latest
+
+USER root
+COPY vendor/sam2 /opt/sam2
+RUN sed -i 's|http://ports.ubuntu.com/ubuntu-ports|https://mirrors.aliyun.com/ubuntu-ports|g' /etc/apt/sources.list \
+    && apt-get -o Acquire::Retries=3 update \
+    && apt-get install -y --no-install-recommends blender git libgl1 libglib2.0-0 python3-numpy \
+         build-essential cmake ffmpeg libavcodec-dev libavfilter-dev libavformat-dev libavutil-dev python3-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --index-url https://mirrors.aliyun.com/pypi/simple/ \
+       fast-simplification hydra-core iopath json-repair==0.61.5 numpy opencv-python-headless pillow pillow-heif scipy trimesh
+COPY vendor/eva-decord /opt/eva-decord
+RUN mkdir -p /opt/eva-decord/build \
+    && cd /opt/eva-decord/build \
+    && cmake .. -DUSE_CUDA=0 -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build . --parallel 1 \
+    && sed -i 's/version="0.6.0"/version="0.6.1"/' /opt/eva-decord/python/setup.py \
+    && sed -i '1a# Modified by LowPoly: aligned package metadata with the installed EVA Decord version.' /opt/eva-decord/python/setup.py \
+    && cd /opt/eva-decord/python \
+    && pip install --no-cache-dir . \
+    && python3 -c 'import decord; print("EVA Decord ARM64 source install: PASS", decord.__version__)'
+RUN test "$(git -C /opt/sam2 rev-parse HEAD)" = 2b90b9f5ceec907a1c18123530e92e794ad901a4 \
+    && SAM2_BUILD_CUDA=0 pip install --no-cache-dir --no-build-isolation \
+         --index-url https://mirrors.aliyun.com/pypi/simple/ \
+         -e '/opt/sam2[notebooks]' \
+    && python3 -c 'from sam2.sam2_image_predictor import SAM2ImagePredictor; print("official SAM2 install: PASS")'
+
+WORKDIR /workspace/low-poly
+ENV PYTHONUNBUFFERED=1
+ENTRYPOINT []

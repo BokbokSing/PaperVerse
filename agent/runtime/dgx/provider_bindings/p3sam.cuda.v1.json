@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "p3sam",
+  "tools": [
+    {
+      "name": "segment.p3sam",
+      "version": "1.0.0",
+      "kind": "subprocess",
+      "executable_env": "LOWPOLY_P3SAM_PYTHON",
+      "executable_default": "python3",
+      "script": "agent/domain/scripts/run_p3sam_cuda.py",
+      "required_paths": ["vendor/Hunyuan3D-Part/P3-SAM", "vendor/hunyuan3d_models/Hunyuan3D-Part/p3sam/p3sam.safetensors", "vendor/hunyuan3d_models/sonata/sonata.pth"],
+      "required_python_paths": ["vendor/Hunyuan3D-Part/P3-SAM"],
+      "required_python_modules": ["model"],
+      "path_fields": ["inputs.mesh"],
+      "argv": ["--input-mesh", "${inputs.mesh}", "--output-dir", "${job.output_dir}", "--seed", "${parameters.seed|42}"]
+    }
+  ]
+}

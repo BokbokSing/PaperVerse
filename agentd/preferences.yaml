@@ -1,0 +1,12 @@
+code_style:
+  indentation: 4
+  quoting: double
+  type_hints: true
+languages:
+  preferred: [python]
+frameworks:
+  backend: []
+  frontend: []
+tools:
+  shell: bash
+  editor: vim

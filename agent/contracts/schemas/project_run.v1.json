@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/project_run.v1.json",
+  "title": "ProjectRun V1",
+  "type": "object",
+  "required": ["schema_version", "run_id", "project_id", "status", "current_stage", "execution_profile"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string"},
+    "project_id": {"type": "string"},
+    "status": {"enum": ["draft", "preparing", "awaiting_agent", "awaiting_approval", "awaiting_human_review", "running", "failed", "cancelled", "completed"]},
+    "current_stage": {"enum": ["provide_object", "confirm_subject", "inspect_3d", "design_papercraft", "print_assemble"]},
+    "execution_profile": {"enum": ["mac_local", "dgx_cuda"]},
+    "gateway_jobs": {"type": "array", "items": {"type": "string"}},
+    "artifacts": {"type": "array", "items": {"type": "object"}},
+    "execution_policy": {
+      "type": "object",
+      "required": ["automatic_stage_attempt_limit", "automatic_repair_enabled", "failed_gate_action"],
+      "properties": {
+        "automatic_stage_attempt_limit": {"const": 1},
+        "automatic_repair_enabled": {"const": false},
+        "failed_gate_action": {"const": "continue_diagnostic"}
+      },
+      "additionalProperties": false
+    },
+    "review_tasks": {
+      "type": "array",
+      "items": {"$ref": "human_review_task.v1.json"}
+    }
+  },
+  "additionalProperties": true
+}

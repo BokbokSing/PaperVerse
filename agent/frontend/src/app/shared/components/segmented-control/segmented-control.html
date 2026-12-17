@@ -1,0 +1,22 @@
+<div
+  class="segmented-control segmented-control--{{ size() }} segmented-control--{{ variant() }}"
+  role="radiogroup"
+  [attr.aria-label]="ariaLabel()"
+  [attr.aria-disabled]="disabled()"
+>
+  @for (option of options(); track option.value; let index = $index) {
+    <button
+      class="segmented-control__option"
+      type="button"
+      role="radio"
+      [class.segmented-control__option--selected]="option.value === value()"
+      [disabled]="disabled() || option.disabled"
+      [attr.aria-checked]="option.value === value()"
+      [tabindex]="index === focusableIndex() ? 0 : -1"
+      (click)="select(option)"
+      (keydown)="handleKeydown($event, index)"
+    >
+      <span>{{ option.label }}</span>
+    </button>
+  }
+</div>

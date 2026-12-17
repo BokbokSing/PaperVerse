@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "profile": "dgx_cuda",
+  "provider_id": "sonata",
+  "tools": [{
+    "name": "encode.sonata",
+    "version": "1.0.0",
+    "kind": "subprocess",
+    "executable_default": "python3",
+    "script": "agent/domain/scripts/run_sonata_encode.py",
+    "required_paths": ["vendor/hunyuan3d_models/sonata/sonata.pth"],
+    "required_python_modules": ["sonata"],
+    "path_fields": ["inputs.point_cloud"],
+    "argv": ["--input-npz", "${inputs.point_cloud}", "--output-dir", "${job.output_dir}"]
+  }]
+}

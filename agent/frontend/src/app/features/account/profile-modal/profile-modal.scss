@@ -1,0 +1,135 @@
+.profile-modal {
+  padding: 28px 32px 30px;
+  color: var(--pv-color-text);
+}
+
+.profile-modal > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.profile-modal h1 {
+  margin: 0;
+  color: var(--pv-color-brand-800);
+  font-size: var(--pv-font-size-xl);
+}
+
+.profile-modal h1 span {
+  font-size: var(--pv-font-size-lg);
+}
+
+.profile-modal__identity {
+  display: grid;
+  align-items: center;
+  margin-top: 24px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--pv-color-border);
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 18px;
+}
+
+.profile-modal__identity img {
+  width: 78px;
+  height: 78px;
+  border: 2px solid var(--pv-color-brand-800);
+  border-radius: var(--pv-radius-round);
+  object-fit: cover;
+}
+
+.profile-modal__identity > div {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+
+.profile-modal__identity strong {
+  color: var(--pv-color-brand-800);
+  font-size: 1.45rem;
+}
+
+.profile-modal__identity span {
+  overflow: hidden;
+  color: var(--pv-color-text-muted);
+  font-size: var(--pv-font-size-sm);
+  text-overflow: ellipsis;
+}
+
+.profile-modal__identity button {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border-radius: var(--pv-radius-sm);
+  background: var(--pv-color-brand-800);
+  color: var(--pv-color-text-on-dark);
+  font-size: var(--pv-font-size-sm);
+  font-weight: var(--pv-font-weight-semibold);
+}
+
+.profile-modal__stat {
+  display: grid;
+  padding: 26px 0;
+  place-items: center;
+  border-bottom: 1px solid var(--pv-color-border);
+}
+
+.profile-modal__stat strong {
+  color: var(--pv-color-brand-800);
+  font-size: 1.65rem;
+}
+
+.profile-modal__stat span {
+  margin-top: 5px;
+  color: var(--pv-color-text-muted);
+  font-size: var(--pv-font-size-xs);
+}
+
+.profile-modal__fields {
+  display: grid;
+  margin-top: 24px;
+  gap: 16px;
+}
+
+.profile-modal__fields label {
+  display: grid;
+  gap: 7px;
+}
+
+.profile-modal__fields span {
+  color: var(--pv-color-brand-800);
+  font-size: var(--pv-font-size-sm);
+  font-weight: var(--pv-font-weight-semibold);
+}
+
+.profile-modal__fields input {
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--pv-color-border);
+  border-radius: var(--pv-radius-sm);
+  background: var(--pv-color-surface-subtle);
+  color: var(--pv-color-text-muted);
+  font: inherit;
+  font-size: var(--pv-font-size-sm);
+}
+
+@media (max-width: 560px) {
+  .profile-modal {
+    padding: 22px;
+  }
+
+  .profile-modal__identity {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .profile-modal__identity img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .profile-modal__identity button {
+    grid-column: 1 / -1;
+  }
+}

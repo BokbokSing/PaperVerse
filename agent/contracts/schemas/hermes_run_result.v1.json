@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/hermes_run_result.v1.json",
+  "title": "HermesRunResult V1",
+  "type": "object",
+  "required": ["schema_version", "project_id", "run_id", "status", "summary", "gateway_job_ids", "quality_gate_passed", "claim_level", "diagnostics"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "project_id": {"type": "string", "minLength": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["planned", "completed", "awaiting_approval", "failed"]},
+    "summary": {"type": "string"},
+    "gateway_job_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "quality_gate_passed": {"type": "boolean"},
+    "claim_level": {"enum": ["diagnostic", "development", "fabrication_ready"]},
+    "diagnostics": {"type": "array", "items": {"type": "string"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"claim_level": {"const": "fabrication_ready"}}},
+      "then": {"properties": {"quality_gate_passed": {"const": true}}}
+    }
+  ],
+  "additionalProperties": false
+}

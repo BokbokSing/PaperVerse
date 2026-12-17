@@ -1,0 +1,68 @@
+{
+  "version": "v1",
+  "policies": [
+    {
+      "id": "printed_texture",
+      "display_name": "Printed texture",
+      "expression": "print",
+      "use_when": ["color regions", "sports stripes", "face details", "seeds", "wood grain"],
+      "default_layer": "texture_print",
+      "geometry_required": false,
+      "qa_rules": ["texture_does_not_hide_lines", "print_resolution_ok"]
+    },
+    {
+      "id": "cross_panel_texture",
+      "display_name": "Cross-panel texture alignment",
+      "expression": "print",
+      "use_when": ["volleyball bands", "continuous fruit blush", "wrapped labels"],
+      "default_layer": "texture_print",
+      "geometry_required": false,
+      "qa_rules": ["texture_alignment_reported", "bleed_present"]
+    },
+    {
+      "id": "faceted_shading",
+      "display_name": "Faceted shading",
+      "expression": "print",
+      "use_when": ["gem facets", "low-poly highlights"],
+      "default_layer": "texture_print",
+      "geometry_required": false,
+      "qa_rules": ["facet_color_map_present"]
+    },
+    {
+      "id": "score_only",
+      "display_name": "Score-only detail",
+      "expression": "score",
+      "use_when": ["apple dimple", "leaf vein", "shallow mouth line", "fold guide"],
+      "default_layer": "score",
+      "geometry_required": false,
+      "qa_rules": ["score_not_cut", "score_legible"]
+    },
+    {
+      "id": "flat_applique",
+      "display_name": "Flat applique",
+      "expression": "flat_part",
+      "use_when": ["eyes", "logos", "simple leaf", "cheeks", "spots"],
+      "default_layer": "outer_cut",
+      "geometry_required": true,
+      "qa_rules": ["attach_label_present", "part_cuttable"]
+    },
+    {
+      "id": "raised_applique",
+      "display_name": "Raised applique",
+      "expression": "layer_stack",
+      "use_when": ["prominent eyes", "nose", "decorative bow"],
+      "default_layer": "outer_cut",
+      "geometry_required": true,
+      "qa_rules": ["layer_order_present", "attach_label_present"]
+    },
+    {
+      "id": "geometry_detail",
+      "display_name": "Geometry detail",
+      "expression": "3d_primitive",
+      "use_when": ["stem", "tail dome", "handle", "large ear"],
+      "default_layer": "outer_cut",
+      "geometry_required": true,
+      "qa_rules": ["primitive_anchor_present", "connector_present"]
+    }
+  ]
+}

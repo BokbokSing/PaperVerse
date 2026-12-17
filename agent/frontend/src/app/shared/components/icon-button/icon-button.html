@@ -1,0 +1,17 @@
+<button
+  class="icon-button icon-button--{{ size() }} icon-button--{{ variant() }}"
+  [class.icon-button--pressed]="pressed() === true"
+  [type]="buttonType()"
+  [disabled]="disabled()"
+  [attr.aria-label]="label()"
+  [attr.aria-pressed]="pressed() === null ? null : pressed()"
+  [pvTooltip]="tooltipText()"
+  [pvTooltipPlacement]="tooltipPlacement()"
+  (click)="activate($event)"
+>
+  <ng-icon [svg]="icon()" [size]="iconSize()" [strokeWidth]="2" aria-hidden="true" />
+  @if (badge() !== null) {
+    <span class="icon-button__badge" aria-hidden="true">{{ badge() }}</span>
+    <span class="pv-sr-only">{{ badge() }} 条新提醒</span>
+  }
+</button>

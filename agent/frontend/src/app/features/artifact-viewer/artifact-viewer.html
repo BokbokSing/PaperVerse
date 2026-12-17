@@ -1,0 +1,101 @@
+<article
+  class="artifact-viewer"
+  [attr.data-viewer-mode]="mode()"
+  [attr.data-viewer-context]="context()"
+  [attr.aria-busy]="busy()"
+>
+  <header class="artifact-viewer__header">
+    <div>
+      <p>{{ data().eyebrow }}</p>
+      @if (context() === 'proposal') {
+        <h1>{{ data().title }} · {{ data().titleEn }}</h1>
+      }
+    </div>
+    <pv-icon-button
+      [label]="closeLabel()"
+      tooltip=""
+      [icon]="closeIcon"
+      [disabled]="busy()"
+      (activated)="closeRequested.emit()"
+    />
+  </header>
+
+  <div class="artifact-viewer__content">
+    @if (mode() === 'sync') {
+      <pv-linked-preview
+        [data]="data()"
+        [selectedPartId]="selectedPartId()"
+        [fileActionsEnabled]="fileActionsEnabled()"
+        (selectedPartIdChange)="selectedPartId.set($event)"
+        (printRequested)="printRequested.emit($event)"
+      />
+    } @else {
+      <pv-artifact-info
+        [data]="data()"
+        [fileActionsEnabled]="fileActionsEnabled()"
+        (printRequested)="printRequested.emit($event)"
+      />
+    }
+  </div>
+
+  <footer class="artifact-viewer__footer">
+    <div class="artifact-viewer__mode">
+      <pv-segmented-control
+        ariaLabel="选择作品查看模式"
+        size="sm"
+        [options]="modeOptions"
+        [value]="mode()"
+        [disabled]="busy()"
+        (valueChange)="selectMode($event)"
+      />
+      <p>{{ data().summary }}</p>
+    </div>
+
+    <div class="artifact-viewer__actions">
+      @if (context() === 'proposal') {
+        <button
+          class="artifact-viewer__button artifact-viewer__button--secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="continueOptimization.emit()"
+        >
+          <ng-icon [svg]="refreshIcon" size="17" aria-hidden="true" />
+          继续优化
+        </button>
+        <button
+          class="artifact-viewer__button artifact-viewer__button--primary"
+          type="button"
+          [disabled]="busy()"
+          (click)="confirmRequested.emit()"
+        >
+          <ng-icon [svg]="confirmIcon" size="17" aria-hidden="true" />
+          {{ busy() ? '确认中…' : '确认此方案' }}
+        </button>
+      } @else {
+        <button
+          class="artifact-viewer__button artifact-viewer__button--secondary"
+          type="button"
+          (click)="requestAllArtifacts($event)"
+        >
+          全部产物
+        </button>
+        <button
+          class="artifact-viewer__button artifact-viewer__button--secondary"
+          type="button"
+          (click)="shareRequested.emit()"
+        >
+          <ng-icon [svg]="shareIcon" size="17" aria-hidden="true" />
+          分享
+        </button>
+        <button
+          class="artifact-viewer__button artifact-viewer__button--primary"
+          type="button"
+          (click)="remakeRequested.emit()"
+        >
+          <ng-icon [svg]="refreshIcon" size="17" aria-hidden="true" />
+          再做一个
+        </button>
+      }
+    </div>
+  </footer>
+</article>

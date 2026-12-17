@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/schemas/tool_job_request.v1.json",
+  "title": "ToolJobRequest V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "tool", "tool_version", "client_request_id", "inputs", "parameters"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "tool": {"type": "string", "minLength": 1},
+    "tool_version": {"type": "string", "minLength": 1},
+    "client_request_id": {"type": "string", "minLength": 1, "maxLength": 128},
+    "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 256},
+    "inputs": {"type": "object"},
+    "parameters": {"type": "object"},
+    "callback": {"type": "object"}
+  }
+}

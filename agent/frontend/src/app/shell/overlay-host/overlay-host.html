@@ -1,0 +1,23 @@
+@if (overlay.state(); as state) {
+  <div
+    class="overlay-backdrop overlay-backdrop--{{ state.phase }}"
+    data-overlay-backdrop
+    [attr.data-overlay-id]="state.config.id"
+    (pointerdown)="handleBackdropClick($event)"
+  >
+    <section
+      class="overlay-panel overlay-panel--{{ state.config.size ?? 'default' }}"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="state.config.ariaLabel"
+      tabindex="-1"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+    >
+      <ng-container
+        [ngTemplateOutlet]="state.config.template"
+        [ngTemplateOutletContext]="templateContext"
+      />
+    </section>
+  </div>
+}

@@ -1,0 +1,142 @@
+<div class="linked-preview">
+  <section class="linked-preview__pane" aria-label="3D 模型预览">
+    <header>
+      <span>3D 模型</span>
+      @if (fileActionsEnabled()) {
+        <div class="linked-preview__file-actions">
+          <button
+            type="button"
+            aria-label="打印 3D 模型预览"
+            (click)="printRequested.emit('model')"
+          >
+            <ng-icon [svg]="printIcon" size="17" aria-hidden="true" />
+          </button>
+          <a
+            [href]="data().modelDownload"
+            download
+            aria-label="下载 3D 模型文件"
+            data-download-target="model"
+          >
+            <ng-icon [svg]="downloadIcon" size="17" aria-hidden="true" />
+          </a>
+        </div>
+      }
+    </header>
+    <div
+      class="linked-preview__canvas linked-preview__canvas--model"
+      data-model-drag-surface
+      (pointerdown)="beginDrag($event)"
+      (pointermove)="moveDrag($event)"
+      (pointerup)="endDrag($event)"
+      (pointercancel)="endDrag($event)"
+    >
+      @if (data().modelUrl; as modelUrl) {
+        <pv-glb-preview [modelUrl]="modelUrl" />
+      } @else {
+        <img
+          [src]="data().modelImage"
+          [alt]="data().modelAlt"
+          [style.transform]="modelTransform()"
+          draggable="false"
+        />
+      }
+      @if (selectedPart(); as part) {
+        <span
+          class="linked-preview__selection"
+          aria-hidden="true"
+          [style.left.%]="part.modelHotspot.x"
+          [style.top.%]="part.modelHotspot.y"
+          [style.border-color]="part.highlightColor"
+        ></span>
+      }
+      @for (part of data().partMap.parts; track part.id) {
+        <button
+          class="linked-preview__hotspot"
+          type="button"
+          [class.linked-preview__hotspot--selected]="part.id === selectedPartId()"
+          [style.left.%]="part.modelHotspot.x"
+          [style.top.%]="part.modelHotspot.y"
+          [style.--part-color]="part.highlightColor"
+          [attr.aria-label]="'在 3D 模型中选择' + part.label"
+          [attr.aria-pressed]="part.id === selectedPartId()"
+          (pointerdown)="$event.stopPropagation()"
+          (click)="selectPart(part)"
+        ></button>
+      }
+    </div>
+    <footer>
+      <pv-icon-button
+        [icon]="resetIcon"
+        label="重置轻微视差"
+        size="sm"
+        variant="surface"
+        (activated)="resetTilt()"
+      />
+      <p><strong>3D 预览</strong><span>轻拖查看立体拼接细节</span></p>
+    </footer>
+  </section>
+
+  <button
+    class="linked-preview__link"
+    type="button"
+    aria-label="切换联动部件"
+    pvTooltip="切换联动部件"
+    (click)="cyclePart()"
+  >
+    <ng-icon [svg]="linkIcon" size="20" aria-hidden="true" />
+  </button>
+
+  <section class="linked-preview__pane" aria-label="2D 图纸预览">
+    <header>
+      <span>2D 图纸</span>
+      @if (fileActionsEnabled()) {
+        <div class="linked-preview__file-actions">
+          <button
+            type="button"
+            aria-label="打印 2D 展开图"
+            (click)="printRequested.emit('blueprint')"
+          >
+            <ng-icon [svg]="printIcon" size="17" aria-hidden="true" />
+          </button>
+          <a
+            [href]="data().blueprintDownload"
+            download
+            aria-label="下载 2D 展开图"
+            data-download-target="blueprint"
+          >
+            <ng-icon [svg]="downloadIcon" size="17" aria-hidden="true" />
+          </a>
+        </div>
+      }
+    </header>
+    <div class="linked-preview__canvas linked-preview__canvas--blueprint">
+      <img [src]="data().blueprintImage" [alt]="data().blueprintAlt" draggable="false" />
+      @if (selectedPart(); as part) {
+        <span
+          class="linked-preview__selection linked-preview__selection--blueprint"
+          aria-hidden="true"
+          [style.left.%]="part.blueprintHotspot.x"
+          [style.top.%]="part.blueprintHotspot.y"
+          [style.border-color]="part.highlightColor"
+        ></span>
+      }
+      @for (part of data().partMap.parts; track part.id) {
+        <button
+          class="linked-preview__hotspot"
+          type="button"
+          [class.linked-preview__hotspot--selected]="part.id === selectedPartId()"
+          [style.left.%]="part.blueprintHotspot.x"
+          [style.top.%]="part.blueprintHotspot.y"
+          [style.--part-color]="part.highlightColor"
+          [attr.aria-label]="'在 2D 图纸中选择' + part.label"
+          [attr.aria-pressed]="part.id === selectedPartId()"
+          (click)="selectPart(part)"
+        ></button>
+      }
+    </div>
+    <footer class="linked-preview__part-label">
+      <span>当前联动</span>
+      <strong>{{ selectedPart()?.label }}</strong>
+    </footer>
+  </section>
+</div>

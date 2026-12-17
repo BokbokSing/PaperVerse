@@ -1,0 +1,40 @@
+{
+  "generation": {
+    "checkpoint_sha256": null,
+    "container_or_environment_id": null,
+    "edit_strength": null,
+    "guidance_scale": null,
+    "model_id": null,
+    "reference_image_strength": null,
+    "sampler": null,
+    "seed": null,
+    "steps": null
+  },
+  "left_output_resolution": [
+    512,
+    512
+  ],
+  "original_reference_run": {
+    "model_identifier_exposed": false,
+    "pixel_deterministic_replay_claimed": false,
+    "seed_exposed": false,
+    "tool": "Codex built-in image generation"
+  },
+  "output_resolution": [
+    1024,
+    1024
+  ],
+  "required_before_promoted_run": [
+    "model_id",
+    "checkpoint_sha256",
+    "sampler",
+    "steps",
+    "seed",
+    "guidance_scale",
+    "reference_image_strength",
+    "edit_strength",
+    "container_or_environment_id"
+  ],
+  "schema_version": "1.0",
+  "status": "template_requires_dgx_values_before_generation"
+}

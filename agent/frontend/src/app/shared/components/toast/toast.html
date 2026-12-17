@@ -1,0 +1,25 @@
+<section
+  class="toast toast--{{ tone() }}"
+  [attr.role]="tone() === 'error' ? 'alert' : 'status'"
+  [attr.aria-live]="tone() === 'error' ? 'assertive' : 'polite'"
+  aria-atomic="true"
+>
+  <ng-icon class="toast__status" [svg]="statusIcon()" size="20" aria-hidden="true" />
+  <div class="toast__content">
+    @if (title(); as toastTitle) {
+      <strong class="toast__title">{{ toastTitle }}</strong>
+    }
+    <p class="toast__message">{{ message() }}</p>
+    @if (actionLabel(); as label) {
+      <button class="toast__action" type="button" (click)="action.emit()">{{ label }}</button>
+    }
+  </div>
+  <pv-icon-button
+    class="toast__close"
+    size="sm"
+    variant="ghost"
+    [icon]="closeIcon"
+    [label]="dismissLabel()"
+    (activated)="dismissed.emit()"
+  />
+</section>

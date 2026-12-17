@@ -1,0 +1,137 @@
+<div class="artifact-info" [class.artifact-info--gallery]="fileActionsEnabled()">
+  <section class="artifact-info__preview" aria-label="作品预览">
+    <div class="artifact-info__preview-toolbar">
+      <pv-segmented-control
+        size="sm"
+        ariaLabel="选择作品预览维度"
+        [options]="previewOptions"
+        [value]="previewDimension()"
+        (valueChange)="selectPreview($event)"
+      />
+    </div>
+    <div class="artifact-info__preview-canvas">
+      <img [src]="previewImage()" [alt]="previewAlt()" />
+    </div>
+    <p>{{ data().statusLabel }}</p>
+  </section>
+
+  <section class="artifact-info__details" aria-labelledby="artifact-info-title">
+    <header>
+      @if (!fileActionsEnabled()) {
+        <p>{{ data().profileLabel }}</p>
+      }
+      <h2 id="artifact-info-title">
+        {{ data().title }}{{ fileActionsEnabled() ? ' ' : ' · ' }}{{ data().titleEn }}
+      </h2>
+      <div class="artifact-info__facts">
+        <span
+          class="artifact-info__fact artifact-info__fact--difficulty"
+          [attr.aria-label]="'制作难度 ' + data().difficulty + ' 星，共 5 星'"
+        >
+          @if (fileActionsEnabled()) {
+            <span class="artifact-info__fact-label" aria-hidden="true">难度</span>
+          }
+          @for (filled of difficultyStars(); track $index) {
+            <span [class.artifact-info__star--empty]="!filled" aria-hidden="true">★</span>
+          }
+        </span>
+        <span class="artifact-info__fact">约 {{ data().estimatedMinutes }} 分钟</span>
+        @if (data().completedAt; as completedAt) {
+          <span class="artifact-info__fact artifact-info__fact--date">
+            完成于 {{ completedAt | date: 'yyyy.MM.dd' : 'UTC' }}
+          </span>
+        }
+      </div>
+    </header>
+
+    @if (fileActionsEnabled()) {
+      <div class="artifact-info__section-divider" aria-hidden="true"></div>
+      <h3 class="artifact-info__section-title">{{ data().profileLabel }}</h3>
+    }
+    <p class="artifact-info__description">{{ data().description }}</p>
+
+    @if (fileActionsEnabled()) {
+      <h3 class="artifact-info__section-title artifact-info__section-title--blueprint">
+        展开图纸 TEMPLATE BLUEPRINT
+      </h3>
+    }
+    <div class="artifact-info__blueprint">
+      <img [src]="data().blueprintImage" [alt]="data().blueprintAlt" />
+      <div>
+        <strong>{{ data().blueprintTitle }}</strong>
+        <span>
+          @if (fileActionsEnabled()) {
+            推荐使用：{{ materialRecommendation() }}
+          } @else {
+            {{ data().blueprintMeta }}
+          }
+        </span>
+      </div>
+      @if (data().referenceImage; as referenceImage) {
+        <img class="artifact-info__reference" [src]="referenceImage" alt="当前方案参考缩略图" />
+      } @else if (fileActionsEnabled()) {
+        <div class="artifact-info__file-actions">
+          <button
+            type="button"
+            aria-label="打印 2D 展开图"
+            (click)="printRequested.emit('blueprint')"
+          >
+            <ng-icon [svg]="printIcon" size="17" aria-hidden="true" />
+          </button>
+          <a
+            [href]="data().blueprintDownload"
+            download
+            aria-label="下载 2D 展开图"
+            data-download-target="blueprint-info"
+          >
+            <ng-icon [svg]="downloadIcon" size="17" aria-hidden="true" />
+          </a>
+        </div>
+      }
+    </div>
+
+    @if (!fileActionsEnabled()) {
+      <dl class="artifact-info__materials">
+        @for (material of data().materials; track material.label) {
+          <div>
+            <dt>{{ material.label }}</dt>
+            <dd>{{ material.value }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    @if (fileActionsEnabled()) {
+      <div class="artifact-info__score artifact-info__score--gallery">
+        <span>✓ 可制作性评分</span>
+        <strong>{{ data().manufacturability }}%（{{ data().manufacturabilityLabel }}）</strong>
+        <div
+          class="pv-sr-only"
+          role="meter"
+          aria-label="可制作性评分"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="data().manufacturability"
+        ></div>
+      </div>
+    } @else {
+      <div class="artifact-info__score">
+        <div>
+          <span>可制作性评分</span>
+          <strong>{{ data().manufacturability }}%</strong>
+        </div>
+        <div
+          class="artifact-info__meter"
+          role="meter"
+          aria-label="可制作性评分"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="data().manufacturability"
+        >
+          <span [style.width.%]="data().manufacturability"></span>
+        </div>
+        <p>{{ data().manufacturabilityLabel }}</p>
+      </div>
+    }
+  </section>
+</div>

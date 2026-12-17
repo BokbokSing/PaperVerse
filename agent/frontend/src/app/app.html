@@ -1,0 +1,228 @@
+@if (ui.baseView() === 'landing') {
+  <pv-landing (started)="enterFromLanding()" />
+} @else {
+  <pv-app-shell
+    [sessions]="workspace.sessions()"
+    [sessionsLoading]="workspace.isLoading()"
+    [activeSessionId]="workspace.activeSessionId()"
+    [user]="workspace.user()"
+    [activeTool]="ui.highlightedTool()"
+    [notifications]="ui.notifications()"
+    [chatMode]="workspace.hasSessions() ? 'active' : 'empty'"
+    [conversationId]="workspace.activeSessionId()"
+    [chatBusy]="workspace.activeChatBusy()"
+    [messages]="workspace.activeMessages()"
+    [suggestedPrompts]="workspace.activeSession()?.suggestedPrompts ?? emptyPrompts"
+    [mascotMessage]="mascotMessage()"
+    [mascotMode]="mascotMode()"
+    [mascotPaused]="mascotPaused()"
+    [mascotCommand]="mascotCommand()"
+    [userMenuOpen]="ui.dropdownOpen()"
+    (newProject)="startProject()"
+    (sessionSelected)="selectSession($event)"
+    (toolSelected)="selectTool($event)"
+    (promptSelected)="handlePrompt($event)"
+    (messageSubmitted)="handlePrompt($event)"
+    (imageRequested)="requestImage($event)"
+    (voiceRequested)="showVoiceFeedback()"
+    (mascotActivated)="focusCurrentProject()"
+    (userMenuRequested)="toggleUserMenu($event)"
+    (userMenuAction)="handleUserMenuAction($event)"
+    (userMenuDismissed)="dismissUserMenu($event)"
+  >
+    <div
+      class="tool-stage"
+      [attr.data-visible-tool]="ui.activeTool()"
+      [attr.data-tool-phase]="ui.toolPhase()"
+      [attr.data-pending-tool]="ui.pendingTool()"
+    >
+      <div
+        class="tool-layer tool-layer--desktop"
+        [attr.aria-hidden]="ui.activeTool() === 'desktop' ? null : 'true'"
+        [attr.inert]="ui.activeTool() === 'desktop' ? null : ''"
+      >
+        @switch (ui.desktopView()) {
+          @case ('desktop-empty') {
+            <pv-empty-workspace
+              [busy]="workspace.activeChatBusy()"
+              (createRequested)="handleCreateProject($event)"
+              (imageRequested)="requestImage($event)"
+            />
+          }
+          @case ('desktop-active') {
+            @if (workspace.activeSession(); as session) {
+              @if (isProjectEmpty(session)) {
+                <pv-empty-workspace
+                  mode="project"
+                  [referenceFileName]="session.referenceImage?.fileName ?? null"
+                  [busy]="workspace.activeChatBusy()"
+                  (createRequested)="handleCreateProject($event)"
+                  (imageRequested)="requestImage($event)"
+                />
+              } @else {
+                <pv-active-workspace
+                  [session]="session"
+                  (proposalSelected)="openProposalViewer($event)"
+                  (proposalRefreshRequested)="refreshProposal($event)"
+                  (noteEdited)="editNote($event)"
+                  (noteMoved)="moveNote($event)"
+                  (noteRaised)="raiseNote($event)"
+                  (noteAddRequested)="addNote($event)"
+                  (noteDeleteRequested)="deleteNote($event)"
+                  (noteLimitReached)="showNoteLimitFeedback()"
+                  (noteSuggestionApplied)="applyNoteSuggestion($event)"
+                  (noteSuggestionKept)="keepNoteSuggestion($event)"
+                  (noteHighlightFinished)="clearNoteHighlight($event)"
+                />
+              }
+            }
+          }
+        }
+      </div>
+
+      @if (ui.activeTool() !== 'desktop') {
+        <div
+          class="tool-layer tool-layer--object tool-layer--{{ ui.toolPhase() }}"
+          [class.tool-layer--handoff]="ui.toolHandoff()"
+          [attr.data-object-tool]="ui.activeTool()"
+          (animationend)="completeToolAnimation($event)"
+        >
+          @switch (ui.baseView()) {
+            @case ('tablet-status') {
+              @if (workspace.activeSession(); as session) {
+                <pv-workshop-status
+                  [session]="session"
+                  [paused]="ui.overlay()?.type === 'tablet-scene'"
+                  (fullscreenRequested)="openTabletScene($event)"
+                  (agentOpenRequested)="openTabletAgentScene($event)"
+                  (runDecisionRequested)="handleRunDecision($event)"
+                  (allArtifactsRequested)="openArtifactCatalog($event)"
+                />
+              } @else {
+                <section class="tool-empty" aria-label="平板电脑">
+                  <strong>还没有正在进行的项目</strong>
+                  <span>创建项目后，Agent 工坊状态会显示在这里。</span>
+                </section>
+              }
+            }
+            @case ('gallery-collection') {
+              <pv-gallery-collection
+                [artifacts]="workspace.artifacts()"
+                [displayItems]="workspace.displayItems()"
+                (artifactSelected)="openGalleryArtifact($event)"
+              />
+            }
+          }
+        </div>
+      }
+    </div>
+  </pv-app-shell>
+}
+
+<pv-reference-image-picker (imageConfirmed)="attachReferenceImage($event)" />
+
+<ng-template #proposalViewerTemplate>
+  @if (proposalViewerState(); as viewer) {
+    <pv-artifact-viewer
+      context="proposal"
+      [data]="viewer.data"
+      [mode]="viewer.mode"
+      [busy]="proposalViewerBusy()"
+      (closeRequested)="closeProposalViewer()"
+      (modeChange)="changeProposalViewerMode($event)"
+      (continueOptimization)="continueProposalOptimization()"
+      (confirmRequested)="confirmProposal()"
+    />
+  }
+</ng-template>
+
+<ng-template #galleryViewerTemplate>
+  @if (galleryViewerState(); as viewer) {
+    <pv-artifact-viewer
+      context="gallery"
+      [data]="viewer.data"
+      [mode]="viewer.mode"
+      (closeRequested)="closeGalleryViewer()"
+      (modeChange)="changeGalleryViewerMode($event)"
+      (printRequested)="printGalleryArtifact($event)"
+      (shareRequested)="shareGalleryArtifact()"
+      (remakeRequested)="remakeGalleryArtifact()"
+      (allArtifactsRequested)="openArtifactCatalog($event)"
+    />
+  }
+</ng-template>
+
+<ng-template #artifactCatalogTemplate>
+  @if (artifactCatalogState(); as catalog) {
+    <pv-artifact-catalog
+      [runId]="catalog.runId"
+      [projectTitle]="catalog.projectTitle"
+      (closeRequested)="closeArtifactCatalog()"
+    />
+  }
+</ng-template>
+
+<ng-template #tabletSceneTemplate>
+  @if (workspace.activeSession(); as session) {
+    <pv-workshop-scene
+      [session]="session"
+      [initialAgentId]="tabletSceneInitialAgentId()"
+      (closeRequested)="closeTabletScene()"
+    />
+  }
+</ng-template>
+
+<ng-template #profileTemplate>
+  @if (workspace.user(); as user) {
+    <pv-profile-modal
+      [user]="user"
+      (closeRequested)="closeAccountOverlay()"
+      (editRequested)="showProfileEditFeedback()"
+    />
+  }
+</ng-template>
+
+<ng-template #settingsTemplate>
+  <pv-settings-modal
+    [settings]="settings.draft()"
+    [saving]="settings.isSaving()"
+    [dirty]="settings.isDirty()"
+    [error]="settings.error()"
+    (patchRequested)="updateSettingsDraft($event)"
+    (saveRequested)="saveSettings()"
+    (cancelRequested)="cancelSettings()"
+    (closeRequested)="closeAccountOverlay()"
+    (passwordRequested)="showPasswordFeedback()"
+  />
+</ng-template>
+
+<pv-overlay-host />
+
+@if (galleryPrintState(); as printState) {
+  <section
+    class="gallery-print-sheet"
+    data-gallery-print-sheet
+    [attr.data-print-target]="printState.target"
+    [attr.data-artifact-id]="printState.artifactId"
+  >
+    <header>
+      <p>PAPERVERSE · 纸宇宙</p>
+      <h1>{{ printState.title }}</h1>
+      <span>{{ printState.label }}</span>
+    </header>
+    <img [src]="printState.image" [alt]="printState.imageAlt" />
+    <footer>{{ printState.summary }}</footer>
+  </section>
+}
+
+@if (ui.toast(); as toast) {
+  <div class="app-toast">
+    <pv-toast
+      [message]="toast.message"
+      [tone]="toast.tone"
+      [actionLabel]="toast.actionLabel ?? null"
+      (action)="handleToastAction(toast.id)"
+      (dismissed)="dismissToast(toast.id)"
+    />
+  </div>
+}

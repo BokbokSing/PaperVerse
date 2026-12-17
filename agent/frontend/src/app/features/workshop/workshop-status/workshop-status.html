@@ -1,0 +1,135 @@
+<section class="workshop-status" aria-label="制作工坊状态">
+  <div class="workshop-status__device">
+    <div class="workshop-status__screen">
+      <div class="workshop-status__scene">
+        <pv-workshop-3d-scene
+          [sessionId]="session().id"
+          [agents]="sceneAgentTasks()"
+          [paused]="paused()"
+          [highlightedAgentId]="highlightedAgentId()"
+          (agentActivated)="openAgent($event)"
+          (agentHovered)="highlightedAgentId.set($event)"
+        />
+        <div class="workshop-status__system" aria-label="平板状态">
+          <span>{{ currentTimeLabel() }}</span>
+          <span>
+            <ng-icon [svg]="wifiIcon" size="14" aria-label="Wi-Fi 已连接" />
+            <ng-icon [svg]="batteryIcon" size="16" aria-label="电量充足" />
+          </span>
+        </div>
+        <div class="workshop-status__label">
+          <i aria-hidden="true"></i>
+          <h1 id="workshop-status-title">工坊状态</h1>
+          <strong>{{ stageLabel() }}</strong>
+        </div>
+        <pv-icon-button
+          class="workshop-status__fullscreen"
+          label="全屏查看制作工坊"
+          tooltip="全屏查看"
+          variant="dark"
+          [icon]="maximizeIcon"
+          (activated)="requestFullscreen($event)"
+        />
+      </div>
+
+      <section class="workshop-status__logs" aria-labelledby="workshop-log-title">
+        <header>
+          <h2 id="workshop-log-title">工作日志</h2>
+          <span>
+            {{ currentStepCount() }} 个制作步骤
+            @if (historicalAttemptCount() > 0) { · {{ historicalAttemptCount() }} 次历史重试 }
+            · {{ backendStatusLabel() }}
+          </span>
+        </header>
+        @if (session().coordination; as coordination) {
+          <section
+            class="workshop-status__coordination"
+            [class]="'workshop-status__coordination workshop-status__coordination--' + coordination.state"
+            aria-label="协调与规划状态"
+          >
+            <div class="workshop-status__coordination-head">
+              <div>
+                <span>协调与规划</span>
+                <strong>{{ coordination.title }}</strong>
+              </div>
+              <em>{{ coordinationStateLabel() }}</em>
+            </div>
+            <p>{{ coordination.summary }}</p>
+            <div class="workshop-status__coordination-metrics">
+              @if (coordination.round > 0) { <span>第 {{ coordination.round }} 轮</span> }
+              <span>消息 {{ coordination.messageCount }}</span>
+              <span>工具调用 {{ coordination.toolCallCount }}</span>
+              <span>更新 {{ eventTimeLabel(coordination.updatedAt) }}</span>
+              @if (coordination.artifactCount > 0) { <span>产物 {{ coordination.artifactCount }}</span> }
+              @if (coordination.qualityScore !== undefined) {
+                <span>质量门 {{ coordination.qualityScore.toFixed(1) }}</span>
+              }
+            </div>
+            @if (coordination.noProgressSeconds >= 180) {
+              <p class="workshop-status__stall">
+                已等待 {{ coordination.noProgressSeconds }} 秒无新消息；系统仍在监控，你可以继续等待或停止。
+              </p>
+            }
+            @if (coordination.events.length > 0) {
+              <details>
+                <summary>查看最近协调记录</summary>
+                <ol>
+                  @for (event of coordination.events; track event.id) {
+                    <li [class]="'is-' + event.tone">
+                      <time>{{ eventTimeLabel(event.timestamp) }}</time>
+                      <span><strong>{{ event.title }}</strong>{{ event.summary }}</span>
+                    </li>
+                  }
+                </ol>
+              </details>
+            }
+          </section>
+        }
+        @if (session().backendRunId) {
+          <div class="workshop-status__run-controls" aria-label="制作任务控制">
+            <button type="button" (click)="requestAllArtifacts($event)">全部产物</button>
+            <button
+              type="button"
+              [disabled]="session().backendStatus !== 'awaiting_approval'"
+              (click)="runDecisionRequested.emit('approve')"
+            >
+              批准
+            </button>
+            <button
+              type="button"
+              [disabled]="
+                session().backendStatus !== 'failed' &&
+                session().backendStatus !== 'cancelled' &&
+                session().backendStatus !== 'awaiting_human_review'
+              "
+              (click)="runDecisionRequested.emit('rerun')"
+            >
+              重新运行
+            </button>
+            <button
+              type="button"
+              [disabled]="
+                session().backendStatus === 'completed' || session().backendStatus === 'cancelled'
+              "
+              (click)="runDecisionRequested.emit('stop')"
+            >
+              停止
+            </button>
+          </div>
+        }
+        <div class="workshop-status__task-list">
+          @for (task of session().agentTasks; track task.id) {
+            <pv-agent-task-row
+              [task]="task"
+              [highlighted]="highlightedAgentId() === task.id"
+              (activated)="openAgentFromRow(task.id, $event)"
+              (highlightedChange)="highlightAgent(task.id, $event)"
+            />
+          } @empty {
+            <p class="workshop-status__empty">当前项目还没有制作任务。</p>
+          }
+        </div>
+      </section>
+    </div>
+  </div>
+</section>

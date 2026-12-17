@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lowpoly.local/agent/viewer_manifest.v1.json",
+  "title": "ViewerManifest V1",
+  "type": "object",
+  "required": ["schema_version", "project_id", "run_id", "assets", "selection_maps"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "project_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "current_stage": {"type": "string"},
+    "assets": {"type": "array", "items": {"type": "object"}},
+    "visual_evidence": {"type": "array", "items": {"type": "object"}},
+    "selection_maps": {"type": "array", "items": {"type": "object"}},
+    "default_view": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}

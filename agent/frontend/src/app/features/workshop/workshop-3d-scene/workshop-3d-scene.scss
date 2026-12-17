@@ -1,0 +1,226 @@
+.workshop-3d {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 56%, rgb(95 109 113 / 10%), transparent 58%),
+    linear-gradient(180deg, #171e22 0%, #2a3438 100%);
+  isolation: isolate;
+}
+
+.workshop-3d__canvas,
+.workshop-3d__labels {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.workshop-3d__canvas {
+  z-index: 1;
+  outline: none;
+  opacity: 0;
+  transition: opacity var(--pv-motion-base) var(--pv-ease-standard);
+}
+
+.workshop-3d[data-render-state='ready'] .workshop-3d__canvas {
+  opacity: 1;
+}
+
+.workshop-3d__labels {
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.workshop-3d__loading,
+.workshop-3d__unavailable {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  color: var(--pv-color-text-on-dark);
+  font-size: var(--pv-font-size-xs);
+  gap: 12px;
+  text-align: center;
+}
+
+.workshop-3d__spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgb(255 255 255 / 16%);
+  border-top-color: #9ee7c1;
+  border-radius: 50%;
+  animation: pv-workshop-spin 800ms linear infinite;
+  box-shadow: 0 0 18px rgb(104 221 160 / 12%);
+}
+
+.workshop-3d__loading > span:last-child,
+.workshop-3d__unavailable > span {
+  color: rgb(255 255 255 / 62%);
+}
+
+.workshop-3d__unavailable {
+  gap: 5px;
+}
+
+.workshop-3d__unavailable > strong {
+  font-size: var(--pv-font-size-sm);
+}
+
+@keyframes pv-workshop-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.pv-workshop-agent-label {
+  display: grid;
+  max-width: 230px;
+  min-height: 30px;
+  padding: 6px 9px;
+  transform: translateY(6px) scale(0.96);
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: var(--pv-radius-xs);
+  opacity: 0;
+  background: rgb(7 17 14 / 90%);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 30%);
+  color: var(--pv-color-text-on-dark);
+  font: inherit;
+  font-size: var(--pv-font-size-xs);
+  text-align: left;
+  pointer-events: none;
+  transition:
+    opacity var(--pv-motion-fast) var(--pv-ease-standard),
+    transform var(--pv-motion-fast) var(--pv-ease-standard),
+    border-color var(--pv-motion-fast) var(--pv-ease-standard);
+}
+
+.pv-workshop-agent-label--visible {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pv-workshop-agent-label--highlighted,
+.pv-workshop-agent-label--selected,
+.pv-workshop-agent-label:focus-visible {
+  border-color: #f4d46d;
+  outline: none;
+  box-shadow:
+    0 0 0 2px rgb(244 212 109 / 24%),
+    0 7px 18px rgb(0 0 0 / 32%);
+}
+
+.pv-workshop-agent-label__compact {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pv-workshop-agent-label__compact > i {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #8d9894;
+}
+
+.pv-workshop-agent-label[data-status='working'] .pv-workshop-agent-label__compact > i,
+.pv-workshop-agent-label[data-status='complete'] .pv-workshop-agent-label__compact > i {
+  background: #68dda0;
+}
+
+.pv-workshop-agent-label[data-status='blocked'] .pv-workshop-agent-label__compact > i {
+  background: #f09a65;
+}
+
+.pv-workshop-agent-label__compact > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pv-workshop-agent-label__compact > em {
+  flex: 0 0 auto;
+  color: rgb(255 255 255 / 64%);
+  font-size: 0.625rem;
+  font-style: normal;
+}
+
+.pv-workshop-agent-label__detail {
+  display: none;
+  min-width: 210px;
+  padding-top: 7px;
+  color: rgb(255 255 255 / 74%);
+  gap: 4px;
+  white-space: normal;
+}
+
+.pv-workshop-agent-label__category {
+  color: #9ee7c1;
+  font-weight: var(--pv-font-weight-semibold);
+}
+
+.pv-workshop-agent-label__progress {
+  color: #f4d46d;
+}
+
+.pv-workshop-agent-label__capabilities {
+  color: rgb(255 255 255 / 58%);
+}
+
+.pv-workshop-agent-label--expanded .pv-workshop-agent-label__detail {
+  display: grid;
+}
+
+.workshop-3d__agent-controls {
+  position: absolute;
+  z-index: 5;
+  bottom: 10px;
+  left: 10px;
+  pointer-events: none;
+}
+
+.workshop-3d__agent-control {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip: rect(0 0 0 0);
+  border: 0;
+  white-space: nowrap;
+}
+
+.workshop-3d__agent-control:focus-visible {
+  position: relative;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  padding: 7px 10px;
+  clip: auto;
+  border: 2px solid #f4d46d;
+  border-radius: var(--pv-radius-xs);
+  outline: none;
+  background: #102b24;
+  color: white;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workshop-3d__canvas,
+  .pv-workshop-agent-label {
+    transition-duration: 1ms;
+  }
+
+  .workshop-3d__spinner {
+    animation-duration: 1600ms;
+  }
+}

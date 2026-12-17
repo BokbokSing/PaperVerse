@@ -1,0 +1,105 @@
+@use '../../../../styles/mixins' as mixins;
+
+:host {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.icon-button {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--pv-radius-round);
+  transition:
+    background-color var(--pv-motion-fast) var(--pv-ease-standard),
+    border-color var(--pv-motion-fast) var(--pv-ease-standard),
+    color var(--pv-motion-fast) var(--pv-ease-standard),
+    box-shadow var(--pv-motion-fast) var(--pv-ease-standard);
+}
+
+.icon-button--sm {
+  width: var(--pv-icon-button-sm);
+  height: var(--pv-icon-button-sm);
+}
+
+.icon-button--md {
+  width: var(--pv-icon-button-md);
+  height: var(--pv-icon-button-md);
+}
+
+.icon-button--lg {
+  width: var(--pv-icon-button-lg);
+  height: var(--pv-icon-button-lg);
+}
+
+.icon-button--ghost {
+  background: transparent;
+  color: var(--pv-color-brand-800);
+}
+
+.icon-button--ghost:hover:not(:disabled),
+.icon-button--ghost.icon-button--pressed {
+  background: var(--pv-color-brand-100);
+}
+
+.icon-button--surface {
+  border-color: var(--pv-color-border);
+  background: var(--pv-color-surface);
+  box-shadow: var(--pv-shadow-control);
+  color: var(--pv-color-brand-800);
+}
+
+.icon-button--surface:hover:not(:disabled),
+.icon-button--surface.icon-button--pressed {
+  border-color: var(--pv-color-brand-600);
+  background: var(--pv-color-brand-100);
+}
+
+.icon-button--dark {
+  background: var(--pv-color-brand-900);
+  color: var(--pv-color-text-on-dark);
+}
+
+.icon-button--dark:hover:not(:disabled),
+.icon-button--dark.icon-button--pressed {
+  background: var(--pv-color-brand-600);
+}
+
+.icon-button--accent {
+  background: var(--pv-color-accent-600);
+  color: var(--pv-color-text-on-dark);
+}
+
+.icon-button--accent:hover:not(:disabled),
+.icon-button--accent.icon-button--pressed {
+  background: var(--pv-color-accent-700);
+}
+
+.icon-button:focus-visible {
+  @include mixins.focus-ring;
+}
+
+.icon-button:disabled {
+  opacity: 0.45;
+}
+
+.icon-button__badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 4px;
+  place-items: center;
+  border: 2px solid var(--pv-color-surface);
+  border-radius: var(--pv-radius-round);
+  background: var(--pv-color-danger);
+  color: var(--pv-color-text-on-dark);
+  font-size: 9px;
+  font-weight: var(--pv-font-weight-bold);
+  line-height: 1;
+}
